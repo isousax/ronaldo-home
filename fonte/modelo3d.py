@@ -1,7 +1,8 @@
 """Ronaldo Home: modelo do 3D, no mesmo formato de peças do 3D da V25. Paredes, vãos e ambientes saem de planta_b3.py.
 x 0..20 da esquerda para a direita, y 0..24 da rua para o fundo, z 0 = calçada. Metros."""
-import json,sys
+import json,sys,math
 from planta_b3 import *
+import projeto as Z
 V25=json.load(open('/home/user/isousax/my-home/model.json'))
 P_=[];F=.15;C=F+2.8
 def box(x0,y0,z0,x1,y1,z1,m,g):
@@ -22,12 +23,12 @@ def arvore(x,y,h,g,m='folha2'):
     for dx,dy,dz,r in((0,0,.76,.21),(.13,.07,.66,.15),(-.14,-.05,.67,.155),(.02,.13,.86,.135)): sph(x+dx*h,y+dy*h,dz*h,r*h,m,g)
 for i,(x,y,h) in enumerate(((24,28,7),(28,20,6.4),(26,12,6),(31,30,8),(19,30,7.2),(12,29,6.2),(6,31,7.6),(-1,29,6.6),(-7,26,7),(33,16,7),(36,24,8.4),(-9,34,8),(14,35,8.2),(24,36,8.6))): arvore(x,y,h,'arv','folha' if i%2 else 'folha2')
 MA=2.2                                                     # muros: altura proposta
-box(0,.15,-.4,.15,24,MA,'muro','muros'); box(19.85,.15,-.4,20,DEP[1],MA,'muro','muros'); box(19.85,DEP[3],-.4,20,24,MA,'muro','muros'); box(.15,23.85,-.4,19.85,24,MA,'muro','murof')      # muros por dentro da divisa
+box(0,.15,-.02,.15,24,MA,'muro','muros'); box(19.85,.15,-.02,20,DEP[1],MA,'muro','muros'); box(19.85,DEP[3],-.02,20,24,MA,'muro','muros'); box(.15,23.85,-.02,19.85,24,MA,'muro','murof')      # muros por dentro da divisa
 for a in((-.02,.17,.17,24.02),(19.83,.17,20.02,DEP[1]-.02),(19.83,DEP[3]+.02,20.02,24.02)): box(a[0],a[1],MA,a[2],a[3],MA+.05,'concreto','muros')
 box(.17,23.83,MA,19.83,24.02,MA+.05,'concreto','murof')
 # muro da frente: portão de pessoas na linha da porta, portão do carro na linha da garagem
 g='frente'; PG=(5.25,6.45); PC=(16.45,19.7)
-for a,b in((0,PG[0]-.3),(PG[1]+.3,PC[0]-.3)): box(a,0,-.3,b,.15,MA-.2,'fach',g); box(a,-.02,MA-.2,b,.17,MA-.13,'concreto',g)
+for a,b in((0,PG[0]-.3),(PG[1]+.3,PC[0]-.3)): box(a,0,-.02,b,.15,MA-.2,'fach',g); box(a,-.02,MA-.2,b,.17,MA-.13,'concreto',g)
 for x in(PG[0]-.3,PG[1],PC[0]-.3,PC[1]): box(x,-.05,-.1,x+.3,.25,MA,'pedra',g); box(x-.02,-.07,MA,x+.32,.27,MA+.06,'concreto',g)
 for a,b in(PG,PC):
     for x in(a+.01,b-.06)+((((a+b)/2-.025),) if b-a>2 else ()): box(x,.07,.05,x+.05,.12,2.02,'preto',g)
@@ -36,6 +37,16 @@ box(7.1,-.012,1.2,7.32,0,1.42,'preto',g); box(7.13,-.02,1.33,7.29,-.012,1.36,'le
 box(7.55,-.012,1.12,7.89,0,1.38,'preto',g); box(7.58,-.02,1.31,7.86,-.012,1.345,'inox',g)      # correio
 for x in(1.4,3.5,8.6,11.0,13.4,15.4): box(x-.06,.15,1.5,x+.06,.24,1.72,'preto',g); box(x-.05,.16,1.495,x+.05,.235,1.5,'led',g)
 box(PG[0],.15,-.01,PG[1],5,.02,'paver','cam'); box(PC[0]-.1,.15,-.01,PC[1]+.15,5,.02,'paver','cam'); box(PG[0]-.05,4.55,0,PG[1]+.05,5,.09,'piso','cam')
+def basemuro(pts,g,ga,h):
+    for x0,y0,x1,y1 in pts:
+        L=max(x1-x0,y1-y0); ax=x1-x0>y1-y0; n=max(1,math.ceil((L-.3)/2.6)); box(x0,y0,-.30,x1,y1,-.02,'balc',g)
+        for i in range(n+1):
+            t=.15+(L-.3)*i/n; x,y=(x0+t,(y0+y1)/2) if ax else ((x0+x1)/2,y0+t); cyl(x,y,-1.5,-.30,.125,'sapc',g)
+            box(x-(.1 if ax else .079),y-(.079 if ax else .1),-.02,x+(.1 if ax else .079),y+(.079 if ax else .1),h,'pilc',ga)
+        d=.004; box(x0-d*(not ax),y0-d*ax,h-.10,x1+d*(not ax),y1+d*ax,h,'cinc',ga)
+basemuro([(0,.15,.15,24),(19.85,.15,20,DEP[1]),(19.85,DEP[3],20,24),(.15,23.85,19.85,24)],'mbr','mpil',MA)
+basemuro([(0,0,PG[0],.15),(PG[1],0,PC[0],.15)],'mbrf','mbrf',MA-.2)
+box(8.06,-.012,1.12,8.54,.12,1.7,'metal',g); box(8.12,-.018,1.4,8.48,-.012,1.62,'cristal',g); box(15.7,-.012,.35,16.2,.1,.75,'metal',g)        # medidor de energia e hidrômetro
 # jardim
 for x,y,r in((1.0,4.5,.36),(1.7,4.55,.3),(2.5,4.5,.38),(3.3,4.55,.3),(4.1,4.5,.36),(7.6,.6,.3),(8.4,.62,.36),(9.3,.6,.3),(10.2,.62,.34),(11.1,.6,.3)): sph(x,y,r*.75,r,'folha','jard')
 arvore(2.2,2.3,3.4,'jard'); arvore(12.4,2.6,3.7,'jard','folha'); arvore(18.6,21.8,3.6,'jard'); arvore(.75,21.9,3.0,'jard','folha')
@@ -52,14 +63,14 @@ OBS={'Sala, jantar e cozinha':'Ambiente aberto. A porta de vidro de 3,40 m abre 
 Dd=dados(); ROOMS=[]; RC=[]
 IDS=list(dict.fromkeys(CHV.values()))
 for n,x0,y0,x1,y1,k,f in Dd['R']:
-    m='branco' if False else ('madeirapiso' if n=='Closet' else PISO[k][0]); box(x0-.03,y0-.03,F-.01,x1+.03,y1+.03,F,m,f'piso{f}'); box(x0-.03,y0-.03,C-.03,x1+.03,y1+.03,C,'laje',f'forro{f}'); RC.append([x0,y0,x1,y1,IDS.index(CHV[n])])
+    m='branco' if False else ('madeirapiso' if n=='Closet' else PISO[k][0]); box(x0-.03,y0-.03,F-.01,x1+.03,y1+.03,F,m,f'piso{f}'); n=='Depósito' or box(x0-.03,y0-.03,C-.03,x1+.03,y1+.03,C,'laje',f'forro{f}'); RC.append([x0,y0,x1,y1,IDS.index(CHV[n])])
 for n,x0,y0,x1,y1,k in B3['rooms']+[('Depósito',*DEPI,'v')]:
-    ROOMS.append(dict(n=NOME.get(n,n),lv=0,r=[x0,y0,x1,y1],p='Piso com cara de madeira' if n=='Closet' else PISO[k][1],o=OBS.get(n,''),h='2,80 m',e=fase((x0+x1)/2,(y0+y1)/2) if n!='Depósito' else 1))
+    ROOMS.append(dict(n=NOME.get(n,n),lv=0,r=[x0,y0,x1,y1],p='Piso com cara de madeira' if n=='Closet' else PISO[k][1],o=OBS.get(n,''),h='3,83 m' if n=='Depósito' else '2,80 m',e=fase((x0+x1)/2,(y0+y1)/2) if n!='Depósito' else 1))
 for x0,y0,z0,x1,y1,z1,f in Dd['W']:
     m='pedraclara' if y1<=5.16 and x1<=7.01 else 'branco'; box(x0,y0,z0+(F if z0 else 0),x1,y1,z1+F,m,f'par{f}')
 box(6.5,15.05,F,6.65,16.15,C,'branco','prov')              # parede provisória enquanto só existe a 1ª etapa
 # ================= PORTAS E JANELAS
-DB={(2.8,12.85):'b+',(3.9,16.15):'b+',(5.3,16.15):'b+',(6.8,16.15):'a+',(11.5,15.2):'a+',(11.5,16.7):'b-',(11.8,16.15):'b+'}
+DB={(2.8,12.85):'b+',(3.9,16.15):'b+',(5.3,16.15):'b+',(7.0,16.15):'a+',(11.5,15.2):'a+',(11.5,16.7):'b-',(11.8,16.15):'b+'}
 for x0,y0,x1,y1,k,a,b,f in Dd['O']:
     g=f'esq{f}'; ax='x' if x1-x0>y1-y0 else 'y'; p,q,c=(x0,x1,y0) if ax=='x' else (y0,y1,x0); a+=F; b+=F
     def bx(s,t,u,v,m,o,w):
@@ -84,20 +95,84 @@ for x0,y0,x1,y1,k,a,b,f in Dd['O']:
         bx(p,q,b-.025,b,'porta',-.01,.17)
 # ================= TELHADO COM BEIRAL: cada braço com uma água, caindo para fora do L
 za=lambda x:C+.16+(x-1)*.1; zq=lambda y:C+.06+(20.35-y)*.1; T1=.07
-g='tb1'; py(4.5,20.35,[[1,za(1)-T1],[1,za(1)],[7.5,za(7.5)],[7.5,za(7.5)-T1]],'telhax',g)
-for y in(5,19.7): py(y,y+.15,[[1.5,C],[7,C],[7,za(7)-T1],[1.5,za(1.5)-T1]],'pedraclara' if y==5 else 'branco',g)
-px(1.5,1.65,[[5.15,C],[19.7,C],[19.7,za(1.5)-T1],[5.15,za(1.5)-T1]],'branco',g); px(6.85,7,[[5.15,C],[19.7,C],[19.7,za(6.85)-T1],[5.15,za(6.85)-T1]],'branco',g)
-py(4.44,4.5,[[.96,za(1)-.15],[.96,za(1)+.02],[7.54,za(7.5)+.02],[7.54,za(7.5)-.15]],'moldura',g); py(20.35,20.41,[[.96,za(1)-.15],[.96,za(1)+.02],[7.54,za(7.5)+.02],[7.54,za(7.5)-.15]],'moldura',g)
-box(7.5,4.44,za(7.5)-.15,7.55,20.41,za(7.5)+.02,'moldura',g); box(.86,4.44,za(1)-.17,.98,20.41,za(1)-.05,'moldura',g)      # calha do lado esquerdo
-g='tb2'; px(7.02,17.45,[[14.4,zq(14.4)-T1],[14.4,zq(14.4)],[20.35,zq(20.35)],[20.35,zq(20.35)-T1]],'telhay',g)
-for y in(14.9,19.7): box(7,y,C,16.95,y+.15,zq(y+.15)-T1,'branco',g)
+g='tb1'; W_=lambda x:za(x)-T1
+for y0,y1,xf in((4.5,15.1,7.5),(15.1,20.35,7.15)): py(y0,y1,[[1,W_(1)],[1,za(1)],[xf,za(xf)],[xf,W_(xf)]],'telhax',g)
+py(5,5.15,[[1.5,C],[7,C],[7,W_(7)],[1.5,W_(1.5)]],'pedraclara',g); py(19.7,19.85,[[1.5,C],[6.65,C],[6.65,W_(6.65)],[1.5,W_(1.5)]],'branco',g)
+px(1.5,1.65,[[5.15,C],[19.7,C],[19.7,W_(1.5)],[5.15,W_(1.5)]],'branco',g); px(6.85,7,[[5.15,C],[15.05,C],[15.05,W_(6.85)],[5.15,W_(6.85)]],'branco',g); px(6.5,6.65,[[15.05,C],[19.7,C],[19.7,W_(6.5)],[15.05,W_(6.5)]],'branco',g); py(14.9,15.05,[[6.5,C],[6.85,C],[6.85,W_(6.5)],[6.5,W_(6.5)]],'branco',g)
+for y0,y1,xf in((4.44,4.5,7.54),(20.35,20.41,7.19)): py(y0,y1,[[.96,za(1)-.15],[.96,za(1)+.02],[xf,za(xf)+.02],[xf,za(xf)-.15]],'moldura',g)
+box(7.5,4.44,za(7.5)-.15,7.55,15.1,za(7.5)+.02,'moldura',g); box(7.15,15.1,za(7.15)-.15,7.2,20.41,za(7.15)+.02,'moldura',g); box(.86,4.44,za(1)-.17,.98,20.41,za(1)-.05,'moldura',g)
+for y in(5.35,12.6,19.3): box(1.40,y-.05,0,1.49,y+.05,2.5,'moldura',g); box(.92,y-.05,2.72,1.49,y+.05,2.8,'moldura',g); box(1.40,y-.05,2.45,1.49,y+.05,2.8,'moldura',g); box(.88,y-.05,2.72,.97,y+.05,za(1)-.17,'moldura',g)
+g='tb2'; px(7.02,17.45,[[14.4,zq(14.4)-T1],[14.4,zq(14.4)],[15.1,zq(15.1)],[15.1,zq(15.1)-T1]],'telhay',g); px(6.67,17.45,[[15.1,zq(15.1)-T1],[15.1,zq(15.1)],[20.35,zq(20.35)],[20.35,zq(20.35)-T1]],'telhay',g)
+box(7.02,14.9,C,16.95,15.05,zq(15.05)-T1,'branco',g); box(6.67,19.7,C,16.95,19.85,zq(19.85)-T1,'branco',g)
 px(16.8,16.95,[[15.05,C],[19.7,C],[19.7,zq(19.7)-T1],[15.05,zq(15.05)-T1]],'branco',g)
-px(17.45,17.5,[[14.36,zq(14.4)-.15],[14.36,zq(14.4)+.02],[20.39,zq(20.35)+.02],[20.39,zq(20.35)-.15]],'moldura',g); box(7.55,14.34,zq(14.4)-.15,17.5,14.4,zq(14.4)+.02,'moldura',g); box(7.02,20.35,zq(20.35)-.17,17.5,20.47,zq(20.35)-.05,'moldura',g)
+px(17.45,17.5,[[14.36,zq(14.4)-.15],[14.36,zq(14.4)+.02],[20.39,zq(20.35)+.02],[20.39,zq(20.35)-.15]],'moldura',g); box(7.02,14.34,zq(14.4)-.15,17.5,14.4,zq(14.4)+.02,'moldura',g); box(6.67,20.35,zq(20.35)-.17,17.5,20.47,zq(20.35)-.05,'moldura',g)
+for x in(16.7,7.1): box(x-.05,19.86,0,x+.05,19.95,2.75,'moldura',g); box(x-.05,19.86,2.67,x+.05,20.45,2.75,'moldura',g); box(x-.05,20.36,2.67,x+.05,20.45,zq(20.35)-.17,'moldura',g)
+# madeira do telhado
+g='tbm1'
+for x,a,b in Z.TER1: box(x-.03,a,W_(x-.03)-.12,x+.03,b,W_(x-.03),'madeira',g)
+for y in Z.VTR:
+    for d in(-.065,.005): box(1.5,y+d,C,7,y+d+.06,C+.195,'madeira2',g)
+    for x in(4.92,): box(x-.03,y-.065,C+.195,x+.03,y+.065,W_(x-.03)-.12,'madeira',g)
+g='tbm2'
+for y in Z.TER2: z=zq(y+.03)-T1; box(6.67,y-.03,z-.16,17.45,y+.03,z,'madeira',g)
+# ================= ESTRUTURA
+for k,p in Z.PIL.items():
+    e=p[4]; x0,y0,x1,y1=p[0],p[1],p[0]+p[2],p[1]+p[3]; dp=k[0]=='D'; top=3.98 if dp else C-.2; w=.004
+    if p[2]<p[3]: x1=x0+.15 if x0<19.8 else 20; x0=x0 if x0<19.8 else 19.85; x0-=w; x1+=w
+    else: y1=y0+.15 if abs(y0-19.71)>.02 else 19.85; y0=y0 if abs(y0-19.71)>.02 else 19.70; y0-=w; y1+=w
+    if k in('P8','P9') and p[2]>p[3]: y0,y1=12.846,13.004
+    box(x0,y0,F if not dp else F,x1,y1,top,'pilc',f'pil{e}'); box(x0+w,y0+w,-.6,x1-w,y1-w,F,'pilc',f'toco{e}')
+    for u in(x0+.035,x1-.045):
+        for v in(y0+.035,y1-.045): box(u,v,-.85,u+.01,v+.01,F+.75,'ferro',f'arr{e}')
+    for i in range(6): z=F+.02+i*.12; [box(*q,'ferro',f'arr{e}') for q in((x0+.03,y0+.03,z,x1-.03,y0+.036,z+.006),(x0+.03,y1-.036,z,x1-.03,y1-.03,z+.006),(x0+.03,y0+.03,z,x0+.036,y1-.03,z+.006),(x1-.036,y0+.03,z,x1-.03,y1-.03,z+.006))]
+for k,v in Z.SAP.items():
+    a,b,c,d=v['r']; e=v['e']; box(a,b,-.9,c,d,-.6,'sapc',f'sap{e}'); box(a-.05,b-.05,-.95,c+.05 if c<20 else 20,d+.05,-.9,'mfraca',f'sap{e}')
+    n=max(2,round((c-a-.1)/.15)); [box(a+.05+(c-a-.11)*i/n,b+.05,-.605,a+.06+(c-a-.11)*i/n,d-.05,-.595,'ferro',f'arr{e}') for i in range(n+1)]; n=max(2,round((d-b-.1)/.15)); [box(a+.05,b+.05+(d-b-.11)*i/n,-.603,c-.05,b+.06+(d-b-.11)*i/n,-.593,'ferro',f'arr{e}') for i in range(n+1)]
+for n,ax,c,a,b,e,w in Z.BAL: box(*((a,c,-.18,b,c+.15,.12) if ax=='x' else (c,a,-.18,c+.15,b,.12)),'balc',f'bal{e}')
+w=.004
+for n,ax,c,a,b,e in Z.CIN: box(*((a,c-w,C-.2,b,c+.15+w,C) if ax=='x' else (c-w,a,C-.2,c+.15+w,b,C)),'cinc',f'cin{e}')
+for q in((16.35,10.5,20,10.65),(16.35,12.5,20,12.65),(16.35,10.5,16.5,12.65),(19.85,10.5,20,12.65)): box(q[0]-w,q[1]-w,C-.2,min(20,q[2]+w),q[3]+w,C,'cinc','cin1'); box(q[0],q[1],C,q[2],q[3],3.98,'branco','cx1')
+q=Z.VID['r']; box(q[0]-w,q[1],Z.VID['z'][0],q[2]+w,q[3],Z.VID['z'][1],'cinc','cin1')
+VERGA=[]
+for x0,y0,x1,y1,k,a,b,e in Dd['O']:
+    ax=x1-x0>y1-y0; L=(x1-x0) if ax else (y1-y0)
+    if L>3: continue
+    h=.20 if L>1.5 else .10; t=max(.30,round(.2*L/.05)*.05); vb=lambda z0,z1: box(*((x0-t,y0-w,z0,x1+t,y1+w,z1) if ax else (x0-w,y0-t,z0,x1+w,y1+t,z1)),'vgc',f'vg{e}')
+    vb(b+F,min(b+F+h,C-.2)); VERGA.append((L,h,t,e,a>0)); a and vb(a+F-.10,a+F)
+box(16.35,10.5,3.98,20,12.65,4.10,'conc','cx1'); box(16.30,10.45,4.10,20,12.70,4.13,'cinza','cx1')
+cx,cy_=Z.CX; cyl(cx,cy_,4.14,4.95,.74,'caixa','cx1'); cyl(cx,cy_,4.95,5.02,.79,'caixa','cx1'); cyl(cx,cy_,5.02,5.10,.6,'caixa','cx1'); cyl(cx,cy_,5.10,5.14,.25,'caixa','cx1')
+for i,z in((1,-1.55),(2,-.96),(3,-2.45)): box(-.05,0,z-.05,20,24.05,z,'areia',f'pit{i}'); box(-.06,0,z,-.05,24.05,-.02,'areia',f'pit{i}'); box(0,24.05,z,20,24.06,-.02,'areia',f'pit{i}')
+# gabarito da obra: estacas, tábuas e linhas
+for q in((1.0,4.4,7.6,4.4),(1.0,4.4,1.0,20.5),(1.0,20.5,17.5,20.5),(17.5,14.3,17.5,20.5),(7.6,4.4,7.6,14.3),(7.6,14.3,17.5,14.3),(15.8,10.0,19.7,10.0),(15.8,10.0,15.8,13.2),(15.8,13.2,19.7,13.2)):
+    L=max(abs(q[2]-q[0]),abs(q[3]-q[1])); n=max(1,round(L/1.8)); ax=q[1]==q[3]; box(q[0]-.012,q[1]-.012,.5,q[2]+.012,q[3]+.012,.62,'tabua','gab')
+    for i in range(n+1): x=q[0]+(q[2]-q[0])*i/n; y=q[1]+(q[3]-q[1])*i/n; box(x-.03,y-.03,-.3,x+.03,y+.03,.64,'madeira','gab')
+for n,ax,c,a,b,e,_ in Z.BAL: o=.6; c+=.07; box(*((a-o,c-.006,.6,min(b+o,19.8),c+.006,.612) if ax=='x' else (c-.006,a-o,.6,c+.006,b+o,.612)),'linha','gab')
+# ================= TANQUE, SUMIDOURO, CAIXAS, POÇO, GÁS, QUADRO, PONTOS
+g='fos'; x,y,rr=Z.TQ; zt=-.36-.01*(10.3-.8+20.5-2.5)
+cyl(x,y,zt-1.55,zt+.22,rr-.02,'tanq',g); cyl(x,y,zt+.22,-.02,.32,'tanq',g); cyl(x,y,-.04,.012,.36,'concreto',g)
+x,y,rr=Z.SU; cyl(x,y,zt-1.7,zt+.12,rr,'tijolo',g); cyl(x,y,zt+.12,zt+.22,rr+.08,'concreto',g); cyl(x,y,zt+.22,.012,.3,'concreto',g)
+for n,(x,y,z,t) in Z.CXS.items(): box(x-.25,y-.25,z-.1,x+.25,y+.25,-.03,'base',g); box(x-.28,y-.28,-.03,x+.28,y+.28,.015,'concreto','fost')
+cyl(Z.TQ[0],Z.TQ[1],-.03,.014,.34,'concreto','fost'); cyl(Z.SU[0],Z.SU[1],-.03,.014,.34,'concreto','fost')
+x,y=Z.PO; cyl(x,y,-2.6,.45,.10,'aguap','poco'); box(x-.35,y-.35,-.02,x+.35,y+.35,.12,'concreto','poco'); cyl(x,y,.45,.5,.13,'aguap','poco')
+g='gas'; a,b,c,d=Z.GAS['casa']; box(a,b,0,c,d,.08,'concreto',g); box(a,b,.08,c,b+.05,1.0,'muro',g); box(a,d-.05,.08,c,d,1.0,'muro',g); box(a-.04,b-.04,1.0,c,d+.04,1.06,'concreto',g); [box(a,b+.05+i*.065,.1,a+.02,b+.07+i*.065,1.0,'preto',g) for i in range(9)]; box(a,b+.05,.5,a+.02,d-.05,.53,'preto',g)
+cyl((a+c)/2,(b+d)/2,.09,.52,.17,'botijao',g); cyl((a+c)/2,(b+d)/2,.52,.6,.09,'botijao',g)
+g='gast'; T_=Z.GAS['tubo']
+for u,v in zip(T_,T_[1:]): box(min(u[0],v[0])-.009,min(u[1],v[1])-.009,min(u[2],v[2])-.009,max(u[0],v[0])+.009,max(u[1],v[1])+.009,max(u[2],v[2])+.009,'gasam',g)
+x,y,z=Z.QD; box(3.892,y-.19,z-.22,3.915,y+.19,z+.22,'quadro','ele1')
+box(3.898,y-.2,z-.23,3.912,y+.2,z+.23,'movel','mob1')
+for k,v in Z.NO.items():
+    if k=='Q': continue
+    x,y,z=v['p']; e=f"ele{v['et']}"
+    if v['t']=='luz': cyl(x,y,C-.04,C+.02,.07,'eluz',e)
+    else: h=.055; box(x-h,y-h,z-h,x+h,y+h,z+h,{'int':'eint','tom':'etom','are':'eluz','chu':'echu','ar':'ear'}[v['t']] if min(v['c'])!=14 else 'efor',e)
+for x,y,z in((16.42,12.3,F+1.1),(18.4,12.45,.45)): box(x-.055,y-.055,z-.055,x+.055,y+.055,z+.055,'efor','ele1')
+for x,z in((3.5,1.55),(8.6,1.55),(13.4,1.55),(7.2,1.35),(16.3,.45)): box(x-.05,.15,z-.05,x+.05,.25,z+.05,'efor','elef')
+# ar-condicionado: máquina de dentro e de fora
+def ar(x0,x1,y0,y1,ex,g): box(x0,y0,F+2.28,x1,y1,F+2.56,'movel',g); box(*ex,'movel',g); cyl
+ar(2.1,2.9,16.31,16.51,(1.12,16.5,2.0,1.48,17.3,2.55),'mob1'); ar(8.5,9.3,16.31,16.51,(8.5,14.52,2.35,9.3,14.87,2.9),'mob2'); ar(14.8,15.6,15.06,15.26,(14.8,14.5,.1,15.6,14.86,.66),'mob2')
 # ================= DEPÓSITO, GARAGEM, VARANDA E PASSARELA
 ZG=lambda x:C-.28+(x-16.05)*.095
 def aba(y0,y1,g): py(y0,y1,[[16.05,ZG(16.05)+.25],[16.05,ZG(16.05)+.32],[19.98,ZG(19.98)+.32],[19.98,ZG(19.98)+.25]],'telhax',g); [py(q,q+.05,[[16.0,ZG(16.05)+.14],[16.0,ZG(16.05)+.34],[19.98,ZG(19.98)+.34],[19.98,ZG(19.98)+.14]],'moldura',g) for q in(y0-.05,y1)]
-aba(10.35,12.95,'tb1'); box(15.92,10.3,ZG(16.05)+.12,16.05,13.0,ZG(16.05)+.24,'moldura','tb1')
-for y in(10.5,12.5): py(y,y+.15,[[16.35,C],[20,C],[20,ZG(20)+.25],[16.35,ZG(16.35)+.25]],'branco','tb1')
 g='gar'; box(16.35,5,-.02,20,10.5,.04,'paver','garp')
 for x,y in((16.4,5.05),(16.4,10.3),(19.8,5.05),(19.8,10.3)): box(x,y,0,x+.12,y+.12,ZG(x)+.1,'preto',g)
 for y in(5.05,7.65,10.3): py(y,y+.1,[[16.1,ZG(16.1)+.05],[16.1,ZG(16.1)+.24],[19.95,ZG(19.95)+.24],[19.95,ZG(19.95)+.05]],'preto',g)
@@ -155,26 +230,24 @@ def arm(x0,y0,x1,y1,h,m,frente,n,mt='armario'):
     for i in range(n): y=y0+(y1-y0)*(i+(.88 if i%2==0 else .12))/n; x=x1 if frente=='r' else x0-.02; box(x,y-.008,F+.95,x+.02,y+.008,F+1.25,'inox',m)
 m='mob1'
 # sala
-box(1.66,5.6,F+.15,2.05,7.6,F+.5,'madeira2',m); box(1.66,5.9,F+.85,1.71,7.3,F+1.65,'preto',m)
-box(4.05,5.5,F+.08,4.95,7.7,F+.42,'sofa',m); box(4.75,5.5,F+.42,4.95,7.7,F+.82,'sofa',m); [box(4.05,y,F+.42,4.95,y+.18,F+.6,'sofa',m) for y in(5.5,7.52)]
-box(2.75,6.1,F+.3,3.35,7.1,F+.36,'madeira2',m)
-for x in(2.8,3.26):
-    for y in(6.15,7.01): box(x,y,F+.012,x+.04,y+.04,F+.3,'preto',m)
-box(4.0,8.3,F+.72,5.8,9.2,F+.77,'madeira2',m)
-for x in(4.12,5.6):
-    for y in(8.38,9.04): box(x,y,F,x+.08,y+.08,F+.72,'preto',m)
-for x in(4.35,4.9,5.45): chair(x,8.1,'d',m); chair(x,9.4,'u',m)
-# cozinha: despensa, fogão, cuba embaixo da janela, geladeira; ilha com 3 bancos
-arm(1.66,8.4,2.25,9.6,2.4,m,'r',2,'madeira2')
-box(1.66,9.6,F+.08,2.22,12.05,F+.86,'madeira2',m); box(1.66,9.6,F+.86,2.27,12.05,F+.9,'tampo',m); box(1.66,9.6,F,2.17,12.05,F+.08,'preto',m)
-for y in(10.42,11.0,11.6): box(2.22,y-.003,F+.1,2.225,y+.003,F+.84,'preto',m)
-box(2.22,9.74,F+.2,2.235,10.34,F+.8,'eletro',m); box(2.235,9.8,F+.7,2.255,10.28,F+.72,'inox',m); box(1.72,9.74,F+.9,2.2,10.34,F+.91,'preto',m)
-box(1.66,9.74,F+1.55,2.12,10.34,F+1.67,'eletro',m); box(1.68,9.97,F+1.67,1.84,10.12,C-.03,'eletro',m)
-box(1.78,10.95,F+.895,2.15,11.55,F+.905,'inox',m); box(1.7,11.23,F+.9,1.73,11.26,F+1.2,'inox',m); box(1.7,11.23,F+1.18,1.92,11.26,F+1.2,'inox',m)
+box(1.66,5.4,F+.15,2.05,7.4,F+.5,'madeira2',m); box(1.66,5.7,F+.85,1.71,7.1,F+1.65,'preto',m)
+box(3.95,5.35,F+.08,4.85,7.35,F+.42,'sofa',m); box(4.65,5.35,F+.42,4.85,7.35,F+.82,'sofa',m); [box(3.95,y,F+.42,4.85,y+.18,F+.6,'sofa',m) for y in(5.35,7.17)]
+box(2.7,5.9,F+.3,3.25,6.8,F+.36,'madeira2',m); [box(x,y,F+.012,x+.04,y+.04,F+.3,'preto',m) for x in(2.74,3.17) for y in(5.94,6.72)]
+box(3.2,8.7,F+.72,4.8,9.55,F+.77,'madeira2',m); [box(x,y,F,x+.07,y+.07,F+.72,'preto',m) for x in(3.3,4.63) for y in(8.78,9.4)]
+for x in(3.62,4.38): chair(x,8.5,'d',m); chair(x,9.75,'u',m)
+# cozinha: despensa, torre do micro-ondas, fogão com bancada dos dois lados, cuba embaixo da janela, geladeira; ilha com 3 bancos
+arm(1.66,8.35,2.25,9.15,2.4,m,'r',2,'madeira2')
+box(1.66,9.15,F,2.25,9.75,F+.95,'madeira2',m); box(1.66,9.15,F+.95,1.7,9.75,F+1.95,'madeira2',m); [box(1.66,9.15,F+z,2.25,9.75,F+z+.03,'madeira2',m) for z in(.95,1.4,1.95)]; [box(1.66,y,F+.95,2.25,y+.02,F+1.95,'madeira2',m) for y in(9.15,9.73)]; box(1.66,9.15,F+1.95,2.25,9.75,F+2.4,'madeira2',m)
+box(1.75,9.22,F+1.43,2.18,9.68,F+1.71,'eletro',m); box(2.18,9.25,F+1.46,2.185,9.55,F+1.68,'preto',m); box(1.8,9.28,F+.98,2.12,9.6,F+1.3,'preto',m); box(2.12,9.36,F+1.03,2.17,9.52,F+1.06,'inox',m)
+box(1.66,9.75,F+.08,2.22,12.05,F+.86,'madeira2',m); box(1.66,9.75,F+.86,2.27,12.05,F+.9,'tampo',m); box(1.66,9.75,F,2.17,12.05,F+.08,'preto',m); box(1.655,9.75,F+.9,1.665,10.75,F+1.55,'porcelanato',m)
+for y in(9.98,10.63,11.1,11.75): box(2.22,y-.003,F+.1,2.225,y+.003,F+.84,'preto',m)
+box(2.22,10.0,F+.2,2.235,10.6,F+.8,'eletro',m); box(2.235,10.06,F+.7,2.255,10.54,F+.72,'inox',m); box(1.72,10.0,F+.9,2.2,10.6,F+.91,'preto',m); [cyl(x,y,F+.91,F+.925,.055,'metal',m) for x in(1.84,2.08) for y in(10.15,10.45)]
+box(1.66,10.0,F+1.55,2.12,10.6,F+1.67,'eletro',m); box(1.68,10.2,F+1.67,1.86,10.4,C-.03,'eletro',m); [box(1.66,a,F+1.55,1.98,b,F+2.3,'madeira2',m) for a,b in((9.76,9.99),)]
+box(1.78,11.15,F+.895,2.15,11.7,F+.905,'inox',m); box(1.7,11.41,F+.9,1.73,11.44,F+1.2,'inox',m); box(1.7,11.41,F+1.18,1.92,11.44,F+1.2,'inox',m)
 box(1.67,12.1,F+.02,2.33,12.8,F+1.8,'eletro',m); box(2.33,12.1,F+1.18,2.335,12.8,F+1.19,'preto',m); box(2.335,12.16,F+1.25,2.355,12.18,F+1.6,'inox',m); box(1.66,12.07,F+1.9,2.25,12.83,F+2.4,'madeira2',m)
-box(3.35,9.95,F+.08,3.82,11.85,F+.88,'madeira2',m); box(3.3,9.9,F+.88,3.98,11.9,F+.93,'tampo',m); box(3.4,10,F,3.78,11.8,F+.08,'preto',m)
-for y in(10.58,11.22): box(3.345,y-.003,F+.12,3.35,y+.003,F+.86,'preto',m)
-for y in(10.25,10.9,11.55): cyl(4.25,y,F+.62,F+.68,.17,'preto',m); cyl(4.25,y,F,F+.62,.022,'preto',m); cyl(4.25,y,F,F+.02,.17,'preto',m)
+box(3.35,10.4,F+.08,3.75,11.9,F+.88,'madeira2',m); box(3.3,10.35,F+.88,3.98,11.95,F+.93,'tampo',m); box(3.4,10.45,F,3.71,11.85,F+.08,'preto',m)
+for y in(10.9,11.4): box(3.345,y-.003,F+.12,3.35,y+.003,F+.86,'preto',m)
+for y in(10.65,11.15,11.65): cyl(4.25,y,F+.62,F+.68,.17,'preto',m); cyl(4.25,y,F,F+.62,.022,'preto',m); cyl(4.25,y,F,F+.02,.17,'preto',m)
 # serviço e banheiro do lazer
 box(1.68,14.24,F,2.28,14.86,F+.88,'eletro',m); cyl(1.98,14.55,F+.88,F+.885,.2,'preto',m); box(2.34,14.3,F+.3,2.9,14.86,F+.88,'louca',m); box(2.4,14.36,F+.875,2.84,14.8,F+.885,'cinza',m); box(1.66,13.1,F+1.5,1.98,13.35,F+2.2,'branco',m)
 vaso(5.17,13.57,5.75,13.95,m); pia(5.17,13.05,5.55,13.45,m,'deco1'); box_(5.17,14.08,6.83,14.88,m)
@@ -220,19 +293,17 @@ def livros(ax,x,y,z,n,g):
         box(x+t,y,z,x+t+e,y+.14,z+hh,m,g) if ax=='x' else box(x,y+t,z,x+.14,y+t+e,z+hh,m,g); t+=e+.002
 def pend(x,y,g,z=F+1.62,r=.09): cyl(x,y,z+.2,C-.03,.004,'preto',g); cyl(x,y,z,z+.2,r,'preto',g); cyl(x,y,z-.015,z,r*.8,'led',g)
 g='deco1'
-box(2.25,5.35,F,4.4,7.85,F+.012,'tapete',g); box(3.7,7.75,F,6.1,9.75,F+.008,'tapete2',g)
-box(1.655,5.35,F+.02,1.668,7.85,F+2.35,'painel',g)
-for i in range(17): y=5.35+i*.156; 
-livros('y',1.72,5.68,F+.5,6,g); cyl(1.85,7.4,F+.5,F+.66,.05,'louca',g)
-for y,m_ in((5.72,'almof'),(6.2,'almof2'),(7.05,'almof')): box(4.55,y,F+.42,4.75,y+.42,F+.8,m_,g)
-box(2.85,6.3,F+.36,3.1,6.55,F+.385,'livro2',g); box(2.87,6.32,F+.385,3.08,6.53,F+.405,'arte4',g); cyl(3.05,6.88,F+.36,F+.47,.05,'vaso',g); folha(3.05,6.88,F+.46,.16,.11,14,.03,'fclara',g)
-cyl(4.55,8.75,F+.77,F+.83,.14,'dourado',g); [cyl(4.55+a,8.75+b,F+.8,F+.87,.036,'fruta',g) for a,b in((-.05,.02),(.05,.03),(0,-.05))]; cyl(5.25,8.75,F+.77,F+.99,.065,'louca',g); folha(5.25,8.75,F+.97,.32,.2,16,.05,'folha2',g)
-for x in(4.45,5.35): pend(x,8.75,g)
-for y in(10.3,10.9,11.5): pend(3.6,y,g,F+1.72,.075)
-cyl(1.98,7.98,F,F+.42,.17,'vaso',g); folha(1.98,7.98,F+.4,1.0,.4,20,.08,'folha',g)
+box(2.2,5.35,F,4.3,7.6,F+.012,'tapete',g); box(1.655,5.25,F+.02,1.668,7.6,F+2.35,'painel',g)
+livros('y',1.72,5.48,F+.5,6,g); cyl(1.85,7.2,F+.5,F+.66,.05,'louca',g)
+for y,m_ in((5.57,'almof'),(6.05,'almof2'),(6.72,'almof')): box(4.45,y,F+.42,4.65,y+.42,F+.8,m_,g)
+box(2.78,6.05,F+.36,3.03,6.3,F+.385,'livro2',g); box(2.8,6.07,F+.385,3.01,6.28,F+.405,'arte4',g); cyl(2.98,6.6,F+.36,F+.47,.05,'vaso',g); folha(2.98,6.6,F+.46,.16,.11,14,.03,'fclara',g)
+cyl(4.0,9.12,F+.77,F+.99,.065,'louca',g); folha(4.0,9.12,F+.97,.32,.2,16,.05,'folha2',g); cyl(3.55,9.12,F+.77,F+.83,.13,'dourado',g); [cyl(3.55+a,9.12+b,F+.8,F+.87,.036,'fruta',g) for a,b in((-.05,.02),(.05,.03),(0,-.05))]
+for x in(3.65,4.35): pend(x,9.12,g)
+for y in(10.65,11.15,11.65): pend(3.64,y,g,F+1.72,.075)
+cyl(1.98,7.95,F,F+.42,.17,'vaso',g); folha(1.98,7.95,F+.4,1.0,.4,20,.08,'folha',g)
 cortina('y',5.15,2.2,4.4,1,g); quadro('y',12.85,5.3,6.4,F+1.2,F+1.95,'arte1','arte3',-1,g)
-cyl(3.6,10.15,F+.93,F+.99,.13,'madeira',g); [cyl(3.6+a,10.15+b,F+.96,F+1.03,.036,'fruta',g) for a,b in((-.05,.02),(.05,.03),(0,-.05))]
-box(1.75,10.5,F+.9,2.1,10.8,F+.92,'madeira2',g); box(1.72,11.68,F+.9,1.98,11.98,F+1.24,'preto',g)
+cyl(3.64,10.6,F+.93,F+.99,.13,'madeira',g); [cyl(3.64+a,10.6+b,F+.96,F+1.03,.036,'fruta',g) for a,b in((-.05,.02),(.05,.03),(0,-.05))]
+box(1.8,10.72,F+.9,2.12,11.02,F+.92,'madeira2',g); box(1.72,11.76,F+.9,2.1,12.0,F+.93,'inox',g); [box(1.74+i*.05,11.78,F+.93,1.75+i*.05,11.98,F+1.09,'louca',g) for i in range(5)]
 box(1.95,16.75,F,4.1,18.9,F+.01,'tapete2',g); quadro('x',1.65,17.4,18.3,F+1.45,F+2.0,'arte2','arte4',1,g); cortina('y',19.7,2.3,4.1,-1,g); cyl(1.88,18.95,F+.5,F+.52,.06,'preto',g); cyl(1.88,18.95,F+.52,F+.66,.012,'dourado',g); cyl(1.88,18.95,F+.64,F+.82,.09,'led',g)
 g='deco2'
 box(7.35,16.85,F,9.6,19.0,F+.01,'tapete2',g); quadro('x',9.85,17.5,18.4,F+1.45,F+2.0,'arte3','arte1',-1,g); cortina('y',19.7,7.4,9.2,-1,g); cyl(9.63,19.05,F+.5,F+.52,.06,'preto',g); cyl(9.63,19.05,F+.52,F+.66,.012,'dourado',g); cyl(9.63,19.05,F+.64,F+.82,.09,'led',g)
@@ -250,14 +321,31 @@ MM=[('Limpeza e gabarito',)]
 f2=lambda v:f'{v:.2f}'.replace('.',',')
 def cx(x0,x1,y,z,t=None): return [x0,y,z,x1,y,z,t or f2(x1-x0)]
 def cy(x,y0,y1,z,t=None): return [x,y0,z,x,y1,z,t or f2(y1-y0)]
-b1=[cx(1.5,7,4.8,.2),cy(1.3,5,19.85,.2),cx(16.35,20,10.3,.2)]; b2=[cx(6.65,16.95,20.1,.2),cy(17.2,14.9,19.85,.2)]
+b1=[cx(1.5,7,4.6,.2),cy(1.2,5,19.85,.2),cx(16.35,20,10.1,.2)]; b2=[cx(6.67,16.95,20.4,.2),cy(17.3,14.9,19.85,.2)]
+b,d=B3['pool'][1],B3['pool'][3]; a,c=B3['pool'][0],B3['pool'][2]
 COT={0:[cx(0,20,-.4,.1),cy(20.4,0,24,.1),cy(9,0,5,.1),cx(0,1.5,9,.1),cx(16.95,20,17.5,.1),cy(12,19.85,24,.1),cx(1.5,7,5,.1),cy(1.5,5,19.85,.1),cx(1.5,16.95,19.85,.1),cy(16.95,14.9,19.85,.1)],
- 1:b1,2:[[1.3,5,F,1.3,5,C,'2,80'],cx(1.65,6.85,9,C+.05),cy(4.4,5.15,12.85,C+.05),cx(1.65,4.85,18.5,C+.05),cy(3,16.3,19.7,C+.05),cy(5.9,15.05,16.15,C+.05)],
- 3:[[.9,4.5,0,.9,4.5,round(za(1)-T1,2),f2(za(1)-T1)],[7.7,4.5,0,7.7,4.5,round(za(7.5),2),f2(za(7.5))],cx(1,1.5,4.3,3.0,'beiral 0,50')],4:[],5:[cx(PG[0],PG[1],-.3,.1),cx(PC[0],PC[1],-.3,.1),[9,-.2,0,9,-.2,MA-.13,f2(MA-.13)]],
- 6:b2+[cx(6.65,9.85,18.2,C+.05),cx(11.65,13.35,18.2,C+.05),cx(13.5,16.8,18.2,C+.05),cy(15,15.05,19.7,C+.05)],7:[[17.7,20.35,0,17.7,20.35,round(zq(20.35),2),f2(zq(20.35))],[17.7,14.4,0,17.7,14.4,round(zq(14.4),2),f2(zq(14.4))]],8:[],
- 9:[cx(7,10,4.6,.3),cy(10.6,5,14,.3),cx(16.35,19.85,4.4,.3),cy(16.1,5,10.5,.3),cx(10,16.35,6.6,.3)],10:[cx(a,c,b-.9,.2),cy(c+1.1,b,d,.2),cx(10,a,9,.2),cx(c,16.35,10.7,.2)]}
+ 1:[[.3,23.6,0,.3,23.6,MA,f2(MA)],cy(.3,.15,24,MA),cx(0,20,23.7,MA),[3,24.1,-1.5,3,24.1,-.3,'broca 1,20'],cx(5.1,7.6,23.6,.1)],
+ 2:b1+[[1.0,5,-.9,1.0,5,0,'0,90']]+[[(v['r'][0]+v['r'][2])/2,v['r'][1],-.55]*2+[k] for k,v in Z.SAP.items() if v['e']==1],3:[[7.3,6,0,7.3,6,F,'0,15'],cy(.5,4.6,20.5,.1),cx(1.8,3.4,2.5,.1,'tanque 1,60'),cx(8.45,9.95,2.5,.1,'sumidouro 1,50')],
+ 4:[[1.3,5,F,1.3,5,C-.2,'2,60'],cx(1.65,6.85,9,C-.1),cy(4.4,5.15,12.85,C-.1),cx(1.65,4.85,18.5,C-.1),cy(3,16.3,19.7,C-.1),cy(5.9,15.05,16.15,C-.1)],
+ 5:[[1.3,5,F,1.3,5,C,'2,80'],[1.3,9,C-.2,1.3,9,C,'cinta 0,20'],[16.1,12.65,0,16.1,12.65,4.1,'4,10'],cx(16.35,20,12.9,4.1)],
+ 6:[[.9,4.5,0,.9,4.5,round(za(1)-T1,2),f2(za(1)-T1)],[7.7,4.5,0,7.7,4.5,round(za(7.5),2),f2(za(7.5))],cx(1,1.5,4.3,3.0,'beiral 0,50'),cy(3.25,7.05,8.95,3.5),cx(1.58,3.25,4.4,3.3),cx(3.25,4.92,4.4,3.5)],7:[],8:[],
+ 9:[cx(PG[0],PG[1],-.3,.1),cx(PC[0],PC[1],-.3,.1),[9,-.2,0,9,-.2,MA-.13,f2(MA-.13)]],
+ 10:b2+[cx(6.65,9.85,18.2,C+.05),cx(11.65,13.35,18.2,C+.05),cx(13.5,16.8,18.2,C+.05),cy(15,15.05,19.7,C+.05)]+[[(v['r'][0]+v['r'][2])/2,v['r'][1],-.55]*2+[k] for k,v in Z.SAP.items() if v['e']==2],11:[[17.7,20.35,0,17.7,20.35,round(zq(20.35),2),f2(zq(20.35))],[17.7,14.4,0,17.7,14.4,round(zq(14.4),2),f2(zq(14.4))]],12:[],13:[],
+ 14:[cx(7,10,4.6,.3),cy(10.6,5,14,.3),cx(16.35,19.85,4.4,.3),cy(16.1,5,10.5,.3),cx(10,16.35,6.6,.3)],15:[cx(a,c,b-.9,.2),cy(c+1.1,b,d,.2),cx(10,a,9,.2),cx(c,16.35,10.7,.2),[Z.SU[0],Z.SU[1],.1,Z.PO[0],Z.PO[1],.1,f2(math.hypot(Z.SU[0]-Z.PO[0],Z.SU[1]-Z.PO[1]))]]}
 for n,r,p,o,h,e in(('Garagem',[16.35,5,19.85,10.5],'Bloco intertravado','Um carro coberto. Cabe outro na frente, sem cobertura.','de 2,60 a 2,90 m',3),('Varanda',[7,5,10,14],'Cerâmica de fora','Mesa, bancada e churrasqueira, ao lado da cozinha.','de 2,40 a 2,70 m',3),('Passarela',[10,5,16.35,6.3],'Cerâmica de fora','Liga a garagem à casa sem tomar chuva. É uma sugestão.','2,45 m',3),('Piscina',list(B3['pool']),'','Prevista para o futuro. Tamanho sugerido de 3 × 6 m.','',4)): ROOMS.append(dict(n=n,lv=0,r=r,p=p,o=o,h=h,e=e))
 M=dict(V25['M'],telhax='d9dcdd',telhay='d9dcdd',estrada='b08c66',mato='85a45f',moldura='4a4d4f'); M['carro']='8c2f25'
-json.dump(dict(P=P_,R=ROOMS,C=COT,M=M,RC=RC,IDS=IDS),open(sys.argv[1] if len(sys.argv)>1 else 'w/model.json','w'),ensure_ascii=False,separators=(',',':'))
+M.update(areia='bda27c',ferro='b5382e',sapc='cdc6b8',balc='b3b6b8',pilc='c3beb5',vgc='d8d3c8',cinc='cfcbc2',conc='c9c5bd',tabua='c89a62',linha='ffd21f',movel='f3f1ec')
+for x,y in((9.92,5.12),(9.92,8.07),(9.92,11.07),(9.92,13.87),(16.46,5.11),(16.46,10.36),(19.86,5.11),(19.86,10.36))+tuple((x+.06,y+.06) for x in(11.9,13.9,15.9) for y in(5.03,6.1)): box(max(x-.25,0),y-.25,-.6,min(x+.25,20),y+.25,-.05,'sapc','sapv')
+T2={e:[[*Z.cen(p),4.2 if k[0]=='D' else 3.15,k] for k,p in Z.PIL.items() if p[4]<=e] for e in(1,2)}
+for e in(1,2): T2[e]+=[[1.5,7,-.05,'Baldrame'],[1.5,10.5,2.95,'Cinta'],[7,8.2,2.45,'Viga V1'],[18.2,10.5,4.25,'Lajinha da caixa'],[4.0,7.05,3.4,'Viga de madeira']]
+cs=lambda n,x,y,z:[x,y,z,n]
+A1=[cs("Caixa-d'água, 2.000 L",*Z.CX,5.3),cs('Tanque séptico',*Z.TQ[:2],.1),cs('Sumidouro',*Z.SU[:2],.1),cs('Hidrômetro',15.95,0,.9),cs('Caixa de gordura',1.18,11.75,.15),cs('Caixa de areia',.42,.6,.2),cs('Poço, no futuro',*Z.PO,.6),cs('Respiro do esgoto',4.92,18.6,3.9),cs('Torneira da frente',1.58,4.93,.8),cs('Torneira do pátio',16.2,10.62,.8),cs('Torneira dos fundos',6.28,19.92,.8),cs('Registro geral',16.28,12.45,1.6),cs('Botijão de gás',1.27,7.3,1.2)]+[cs('Caixa '+k[2:],q[0],q[1],.15) for k,q in Z.CXS.items() if k[:2]=='CE']
+L1=[cs('Quadro',3.83,14.35,2.3),cs('Medidor',8.3,0,1.8),cs('Chuveiro elétrico',5.75,19.66,2.6),cs('Ar do quarto 1',2.5,16.35,2.75),cs('Internet',1.68,6.75,.85),cs('Interfone',7.2,.2,1.6),cs('Motor do portão',16.3,.45,.7),cs('Câmera',6.7,4.95,2.75),cs('Câmera',7.05,14.6,2.7)]
+TI=dict(agua1=A1,agua2=A1,luz1=L1,luz2=L1+[cs('Ar do quarto 2',8.9,16.35,2.75),cs('Ar da suíte',15.2,15.1,2.75)])
+N=[{k:v for k,v in r.items() if k!='k_'} for r in Z.RUN]
+cr=lambda c:[str(c),1,str(c)]
+Q=dict(QD=dict(n='Quadro de luz',p=list(Z.QD),l=[[['Geral',1,0],['DPS',2,0],['DR',2,0],cr(1),cr(2)],[cr(i) for i in range(3,10)],[cr(i) for i in range(10,15)]],e=0,f=Z.PG['quad']))
+CR={str(k):v for k,v in Z.CR.items()}
+json.dump(dict(P=P_,R=ROOMS,C=COT,M=M,RC=RC,IDS=IDS,N=N,Q=Q,CR=CR,TI=TI,T2=T2),open(sys.argv[1] if len(sys.argv)>1 else 'w/model.json','w'),ensure_ascii=False,separators=(',',':'))
 if __name__=='__main__':
     e=confere(B3); print('confere',e or 'ok',len(P_),'peças',IDS,sorted({p[-2] for p in P_}-set(M)))

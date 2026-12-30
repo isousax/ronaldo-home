@@ -52,7 +52,26 @@ for r in D['R']:
     if r[0].startswith('Sala'): x,y=3.3,8.2
     txt(NM.get(r[0],sa(r[0])),x,y+h*.8,h); txt(f'{r[3]-r[1]:.2f} x {r[4]-r[2]:.2f}',x,y-h*.9,h*.85)
 for a in((0,20,25.0,'x'),(0,24,-.9,'y'),(1.5,7,4.45,'x'),(0,1.5,8.0,'x'),(1.5,16.95,20.4,'x'),(16.95,20,17.4,'x'),(5,14.9,11.0,'y'),(14.9,19.85,17.5,'y'),(19.85,24,18.2,'y'),(0,5,4.2,'y'),(10,16.35,14.3,'x'),(12.65,14.9,18.2,'y'),(0,5.25,-.45,'x'),(5.25,6.45,-.45,'x'),(6.45,16.45,-.45,'x'),(16.45,19.7,-.45,'x')): cota(*a)
-txt('RUA',10,-1.2,.35); txt('RONALDO HOME',10,26.3,.45); txt('ESTUDO PRELIMINAR 04. DESENHO EM MILIMETROS, COTAS EM METROS.',10,25.7,.18)
+txt('RUA',10,-1.2,.35); txt('RONALDO HOME',10,26.3,.45); txt('ESTUDO PRELIMINAR 05. DESENHO EM MILIMETROS, COTAS EM METROS.',10,25.7,.18)
+# estrutura, canos e energia: camadas proprias, para ligar e desligar
+import projeto as Z
+for n,c in(('SAPATAS',9),('BALDRAMES',140),('PILARES',1),('AGUA',5),('ESGOTO',34),('CHUVA',134),('ELETRICA',40),('TUBO_VAZIO',6),('GAS',2),('EQUIPAMENTOS',4)): d.layers.add(n,color=c)
+circ_=lambda x,y,r,l:m.add_circle(((x+OX)*K,(y+OY)*K),r*K,dxfattribs={'layer':l})
+for k,v in Z.SAP.items(): r=v['r']; rect(*r,'SAPATAS'); txt(k,(r[0]+r[2])/2,r[1]-.12,.13,'SAPATAS')
+for b in Z.BAL: rect(*((b[3],b[2],b[4],b[2]+.15) if b[1]=='x' else (b[2],b[3],b[2]+.15,b[4])),'BALDRAMES')
+for k,q in Z.PIL.items(): rect(q[0],q[1],q[0]+q[2],q[1]+q[3],'PILARES'); ln(q[0],q[1],q[0]+q[2],q[1]+q[3],'PILARES'); txt(k,q[0]+q[2]+.16,q[1]+q[3]+.1,.11,'PILARES')
+for r in Z.RUN:
+    l={'aguaf':'AGUA','aguar':'AGUA','aguap':'AGUA','esg':'ESGOTO','pia':'ESGOTO','chuva':'CHUVA','evaz':'TUBO_VAZIO'}.get(r['m'],'ELETRICA')
+    for P in r['P']:
+        for a,b in zip(P,P[1:]):
+            if math.dist(a[:2],b[:2])>.02: ln(*a[:2],*b[:2],l)
+            elif abs(a[2]-b[2])>.3: circ_(a[0],a[1],.05,l)
+for a,b in zip(Z.GAS['tubo'],Z.GAS['tubo'][1:]): ln(*a[:2],*b[:2],'GAS')
+rect(*Z.GAS['casa'][:4],'GAS')
+for (x,y,r),t in(((*Z.TQ[:2],.8),'TANQUE 3000 L'),((*Z.SU[:2],.75),'SUMIDOURO'),((*Z.PO[:2],.15),'POCO FUTURO'),((*Z.CX,.79),'CAIXA 2000 L')): circ_(x,y,r,'EQUIPAMENTOS'); txt(t,x,y+r+.15,.14,'EQUIPAMENTOS')
+for k,(x,y,z,t) in Z.CXS.items(): rect(x-.25,y-.25,x+.25,y+.25,'EQUIPAMENTOS'); txt(k,x,y,.13,'EQUIPAMENTOS')
+for k,v in Z.NO.items():
+    circ_(*v['p'][:2],.09,'ELETRICA')
 # frente olha para RUMO_FRENTE a leste do norte: o norte fica para o lado da rua, girado
 nx,ny=math.sin(math.radians(RUMO_FRENTE)),-math.cos(math.radians(RUMO_FRENTE))
 bx,by=2.0,2.6; tx_,ty=bx+1.4*nx,by+1.4*ny; ln(bx,by,tx_,ty,'TEXTO'); [ln(tx_,ty,tx_-.35*(nx*math.cos(a)-ny*math.sin(a)),ty-.35*(nx*math.sin(a)+ny*math.cos(a)),'TEXTO') for a in(.45,-.45)]; txt('N',tx_+.3*nx,ty+.3*ny,.25)
