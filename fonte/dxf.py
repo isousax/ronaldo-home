@@ -12,7 +12,7 @@ def cota(a,b,at,ax):
     for p in(a,b): x,y=P(p,at); ln(x-.08,y-.08,x+.08,y+.08,'COTAS')
     x,y=P((a+b)/2,at); txt(f'{b-a:.2f}',x if h else x-.18,y+.18 if h else y,.15,'COTAS',0 if h else 90)
 rect(0,0,20,24,'LOTE')
-for q in((0,.15,.15,24),(19.85,.15,20,10.5),(19.85,12.65,20,24),(.15,23.85,19.85,24),(0,0,5.25,.15),(6.45,0,16.45,.15),(19.7,0,20,.15)): rect(*q,'MUROS')
+for q in((0,.15,.15,24),(19.85,.15,20,10.5),(19.85,15.3,20,24),(.15,23.85,19.85,24),(0,0,5.25,.15),(6.45,0,16.45,.15),(19.7,0,20,.15)): rect(*q,'MUROS')
 txt('PORTAO 1,20',5.85,.45,.14); txt('PORTAO DO CARRO 3,25',18.0,.45,.14)
 # paredes: contorno da uniao dos blocos cheios (vaos abertos)
 def linhas(poly,rooms,ops):
@@ -31,7 +31,7 @@ def linhas(poly,rooms,ops):
             on=i<len(X)-1 and g(i,j-1)!=g(i,j)
             if on and s is None: s=X[i]
             if not on and s is not None: ln(s,y,X[i],y,'PAREDES'); s=None
-linhas(B3['poly'],B3['rooms'],B3['ops']); dop=(16.35,11.2,16.5,12.0,'e'); linhas([(DEP[0],DEP[1]),(DEP[2],DEP[1]),(DEP[2],DEP[3]),(DEP[0],DEP[3])],[('Deposito',*DEPI,'v')],[dop])
+linhas(B3['poly'],B3['rooms'],B3['ops']); dop=(16.35,11.2,16.5,12.0,'e'); linhas([(DEP[0],DEP[1]),(DEP[2],DEP[1]),(DEP[2],DEP[3]),(DEP[0],DEP[3])],[('Deposito',*DEPI,'v')],[dop]); linhas([(LAV[0],LAV[1]),(LAV[2],LAV[1]),(LAV[2],LAV[3]),(LAV[0],LAV[3])],[('Servico',*LAVI,'v')],LAVO)
 for o in D['O']:
     a,b,c,e,k=o[:5]; hz=c-a>e-b
     if k in'jc':
@@ -43,16 +43,16 @@ for x in D['M']:
     else: rect(a,b,c,e,'MOVEIS')
 for n,q in(('VARANDA',D['var']),('GARAGEM',D['car']),('PASSARELA',PAS)): rect(*q,'COBERTURAS'); txt(f'{n} {q[2]-q[0]:.2f} x {q[3]-q[1]:.2f}',(q[0]+q[2])/2,q[1]+.65 if n!='GARAGEM' else 10.1,.14)
 q=D['pool']; rect(*q,'PISCINA'); txt('PISCINA FUTURA',(q[0]+q[2])/2,10.2,.18); txt('3.00 x 6.00',(q[0]+q[2])/2,9.85,.15)
-import unicodedata; sa=lambda s:unicodedata.normalize('NFD',s).encode('ascii','ignore').decode().upper(); NM={'Circ.':'PASSAGEM','Hall':'ENTRADA','Banho externo':'BANHO LAZER'}; circ=0
+import unicodedata; sa=lambda s:unicodedata.normalize('NFD',s).encode('ascii','ignore').decode().upper(); NM={'Circ.':'PASSAGEM','Banho externo':'BANHO LAZER'}; circ=0
 for r in D['R']:
     if r[0]=='Circulação':
         if circ: continue
-        circ=1; r=['Circulação',1.65,15.05,11.5,16.15]
+        circ=1; r=['Circulação',1.65,15.05,9.85,16.15]
     x,y=(r[1]+r[3])/2,(r[2]+r[4])/2; h=.17 if r[3]-r[1]>2.5 else .12
     if r[0].startswith('Sala'): x,y=3.3,8.2
     txt(NM.get(r[0],sa(r[0])),x,y+h*.8,h); txt(f'{r[3]-r[1]:.2f} x {r[4]-r[2]:.2f}',x,y-h*.9,h*.85)
-for a in((0,20,25.0,'x'),(0,24,-.9,'y'),(1.5,7,4.45,'x'),(0,1.5,8.0,'x'),(1.5,16.95,20.4,'x'),(16.95,20,17.4,'x'),(5,14.9,11.0,'y'),(14.9,19.85,17.5,'y'),(19.85,24,18.2,'y'),(0,5,4.2,'y'),(10,16.35,14.3,'x'),(12.65,14.9,18.2,'y'),(0,5.25,-.45,'x'),(5.25,6.45,-.45,'x'),(6.45,16.45,-.45,'x'),(16.45,19.7,-.45,'x')): cota(*a)
-txt('RUA',10,-1.2,.35); txt('RONALDO HOME',10,26.3,.45); txt('ESTUDO PRELIMINAR 06. DESENHO EM MILIMETROS, COTAS EM METROS.',10,25.7,.18)
+for a in((0,20,25.0,'x'),(0,24,-.9,'y'),(1.5,7,4.45,'x'),(0,1.5,8.0,'x'),(1.5,16.95,20.4,'x'),(16.95,20,17.4,'x'),(5,14.9,11.0,'y'),(14.9,19.85,17.5,'y'),(19.85,24,18.2,'y'),(0,5,4.2,'y'),(10,16.35,14.3,'x'),(12.65,15.3,17.6,'y'),(16.95,17.95,15.7,'x'),(0,5.25,-.45,'x'),(5.25,6.45,-.45,'x'),(6.45,16.45,-.45,'x'),(16.45,19.7,-.45,'x')): cota(*a)
+txt('RUA',10,-1.2,.35); txt('RONALDO HOME',10,26.3,.45); txt('ESTUDO PRELIMINAR 07. DESENHO EM MILIMETROS, COTAS EM METROS.',10,25.7,.18)
 # estrutura, canos e energia: camadas proprias, para ligar e desligar
 import projeto as Z
 for n,c in(('SAPATAS',9),('BALDRAMES',140),('PILARES',1),('APOIOS',8),('AR_CONDICIONADO',94),('AGUA',5),('ESGOTO',34),('CHUVA',134),('ELETRICA',40),('TUBO_VAZIO',6),('GAS',2),('EQUIPAMENTOS',4)): d.layers.add(n,color=c)

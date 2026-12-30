@@ -1,6 +1,6 @@
 # Ronaldo Home
 
-Casa térrea em L, sem laje, em um lote plano de 20 × 24 m. **Estudo preliminar 06**: todas as medidas são propostas até serem conferidas.
+Casa térrea em L, sem laje, em um lote plano de 20 × 24 m. **Estudo preliminar 07**: todas as medidas são propostas até serem conferidas.
 
 **Ver a casa em 3D:** https://isousax.github.io/ronaldo-home/
 

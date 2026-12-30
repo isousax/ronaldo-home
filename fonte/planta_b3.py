@@ -4,10 +4,10 @@ from planta_b2 import *
 B3=copy.deepcopy(B2)
 RUMO_FRENTE=13.2          # azimute para onde a frente olha
 def tr(k,a,b): assert B3[k].count(a)==1,(k,a); B3[k][B3[k].index(a)]=b
-OP_ALTA=(16.8,16,16.95,17.5,'j')        # janela da suite a oeste: vira faixa alta, por causa do sol da tarde
+OP_ALTA=(14.3,14.9,16.1,15.05,'j')      # faixa alta do closet, para o patio: luz sem tirar parede
 # banheiros completos: box, vaso e pia; cozinha com geladeira, fogao e cuba
 for m in((5.05,17.4,5.55,18,'a'),(10.95,17.6,11.45,18.2,'a'),(5.2,13.1,5.7,13.6,'a'),(1.65,9.6,2.25,12.8,'t')): B3['mov'].remove(m)
-B3['mov']+=[(5.02,17.0,5.47,17.65,'pia'),(5.02,17.95,5.62,18.33,'vaso'),(10.02,16.4,10.47,17.15,'pia'),(10.02,17.75,10.62,18.13,'vaso'),
+B3['mov']+=[(5.02,17.0,5.47,17.65,'pia'),(5.02,17.95,5.62,18.33,'vaso'),(14.95,17.77,15.75,18.22,'pia'),(14.31,17.77,14.69,18.37,'vaso'),
  (5.17,13.03,5.57,13.45,'pia'),(5.17,13.57,5.75,13.95,'vaso'),(1.65,9.75,2.25,12.05,'t'),(1.67,12.1,2.35,12.8,'gel')]
 # revisão 05: sofá mais perto da frente, mesa solta (0,94 m até o sofá), bancada com torre, fogão, cuba e geladeira; janela da cozinha e porta do quarto 2 ajustadas
 for m in((2.1,5.2,4.2,5.5,'m'),(2.0,7.2,4.3,8.1,'m'),(4.5,8.4,5.4,10.2,'m'),(1.65,8.4,2.25,9.6,'m')): B3['mov'].remove(m)
@@ -15,8 +15,16 @@ for m in[m for m in B3['mov'] if m[4] in 'tm' and 3.2<m[0]<3.5 and 9<m[1]<11 and
 B3['mov']+=[(1.65,5.4,2.05,7.4,'m'),(3.95,5.35,4.85,7.35,'m'),(3.2,8.7,4.8,9.55,'m'),(1.65,8.35,2.25,9.15,'m'),(1.65,9.15,2.25,9.75,'m'),(3.3,10.35,3.98,11.95,'t')]
 B3['ops'][[o[:4] for o in B3['ops']].index((1.5,10.4,1.65,12))]=(1.5,10.75,1.65,12.05,'j')
 B3['ops'][[o[:4] for o in B3['ops']].index((6.8,16.15,7.6,16.3))]=(7.0,16.15,7.8,16.3,'d')
-AL={(1.65,8.35,2.25,9.15,'m'):2.4,(1.65,9.15,2.25,9.75,'m'):2.4,(4.3,17.6,4.8,19.6,'m'):2.3,(6.7,17.7,7.2,19.6,'m'):2.3,(12.75,16.35,13.33,19.65,'m'):2.4,(1.65,5.4,2.05,7.4,'m'):.5,(14.6,15.1,16.7,15.5,'m'):.8}
-TIPO={(3.95,5.35,4.85,7.35,'m'):'sofa',(3.2,8.7,4.8,9.55,'m'):'mesa',(8,7.4,8.9,9.2,'m'):'mesa',(5.05,18.8,6.45,19.65,'a'):'box',(10.05,18.8,11.45,19.65,'a'):'box',(5.2,14.05,6.1,14.85,'a'):'box',(1.7,14.1,2.9,14.85,'a'):'tanque'}
+# estudo 07: na suíte, closet e banheiro lado a lado, cada um com porta para o quarto; serviço ao lado do depósito, e o lugar antigo vira despensa
+LAV=(17.95,12.65,20,15.3); LAVI=(18.1,12.65,19.85,15.15); LAVO=[(17.95,13.65,18.1,14.45,'e'),(18.4,15.15,19.6,15.3,'j')]
+def sai(k,*v): [B3[k].remove(x) for x in v]
+sai('rooms',('Banho suíte',10,16.3,11.5,19.7,'b'),('Suíte',13.5,15.05,16.8,19.7,'q'),('Closet',11.65,16.3,13.35,19.7,'v'),('Hall',11.65,15.05,13.35,16.15,'c'))
+B3['rooms']=[(*r[:3],9.85,*r[4:]) if r[0]=='Circulação' else r for r in B3['rooms']]+[('Suíte',10,15.05,13.3,19.7,'q'),('Closet',13.45,15.05,16.8,17.6,'v'),('Banho suíte',13.45,17.75,16.8,19.7,'b')]
+SV_=[o for o in B3['ops'] if 13<o[1]<14 and o[0]<3.5]; assert len(SV_)==1,SV_; B3['rooms']=[('Despensa',*r[1:]) if r[0]=='Serviço' else r for r in B3['rooms']]
+B3['ops']=[o for o in B3['ops'] if (o[2]<10 or o[1]<14.8) and o not in SV_]+[(7.5,14.9,9.5,15.05,'j'),(9.85,15.2,10,16,'d'),(13.3,15.3,13.45,16,'d'),(13.3,17.85,13.45,18.55,'d'),(10.6,14.9,12.6,15.05,'j'),(11.4,19.7,13.2,19.85,'j'),(14.2,19.7,15,19.85,'j'),(15.95,19.7,16.65,19.85,'j'),OP_ALTA,(1.5,13.55,1.65,14.35,'j')]
+B3['mov']=[m for m in B3['mov'] if not(m[0]>9.9 and m[1]>14.9 and m[4] in 'abm') and m[:4]!=(1.7,14.1,2.9,14.85)]+[(18.2,12.68,19.45,13.28,'a'),(19.4,13.6,19.83,15.1,'m'),(1.67,14.35,3.73,14.88,'m'),(10.05,16.95,12.05,18.55,'b'),(12.98,16.2,13.28,17.7,'m'),(13.47,17.0,16.78,17.58,'m'),(15.85,17.8,16.75,19.65,'a')]
+AL={(19.4,13.6,19.83,15.1,'m'):.9,(1.67,14.35,3.73,14.88,'m'):2.2,(1.65,8.35,2.25,9.15,'m'):2.4,(1.65,9.15,2.25,9.75,'m'):2.4,(4.3,17.6,4.8,19.6,'m'):2.3,(6.7,17.7,7.2,19.6,'m'):2.3,(13.47,17.0,16.78,17.58,'m'):2.4,(1.65,5.4,2.05,7.4,'m'):.5,(12.98,16.2,13.28,17.7,'m'):.8}
+TIPO={(3.95,5.35,4.85,7.35,'m'):'sofa',(3.2,8.7,4.8,9.55,'m'):'mesa',(8,7.4,8.9,9.2,'m'):'mesa',(5.05,18.8,6.45,19.65,'a'):'box',(15.85,17.8,16.75,19.65,'a'):'box',(5.2,14.05,6.1,14.85,'a'):'box',(18.2,12.68,19.45,13.28,'a'):'tanque'}
 def altura(o):
     if o==OP_ALTA: return 1.6,2.1
     w=max(o[2]-o[0],o[3]-o[1]); k=o[4]
@@ -52,13 +60,14 @@ def dados():
     f=lambda b:fase((b[0]+b[3])/2,(b[1]+b[4])/2)
     W_=[b+[f(b)] for b in solidos(B3['poly'],B3['rooms'],B3['ops'])]
     dop=(16.35,11.2,16.5,12.0,'e'); W_+=[b+[1] for b in solidos([(DEP[0],DEP[1]),(DEP[2],DEP[1]),(DEP[2],DEP[3]),(DEP[0],DEP[3])],[('Depósito',*DEPI,'v')],[dop])]
-    O=[[*o[:4],o[4],*altura(o),fase((o[0]+o[2])/2,(o[1]+o[3])/2)] for o in B3['ops']]+[[*dop,0,2.1,1]]
+    W_+=[b+[1] for b in solidos([(LAV[0],LAV[1]),(LAV[2],LAV[1]),(LAV[2],LAV[3]),(LAV[0],LAV[3])],[('Serviço',*LAVI,'v')],LAVO)]
+    O=[[*o[:4],o[4],*altura(o),fase((o[0]+o[2])/2,(o[1]+o[3])/2)] for o in B3['ops']]+[[*dop,0,2.1,1]]+[[*o,*altura(o),1] for o in LAVO]
     M=[]
     for m in B3['mov']:
         if m[2]-m[0]<.01 or m[3]-m[1]<.01: continue
         k=TIPO.get(m) or {'m':'movel','t':'bancada','b':'cama','a':'pia'}.get(m[4],m[4]); x,y=(m[0]+m[2])/2,(m[1]+m[3])/2
-        fz=3 if k=='carro' or 7<x<10 and y<14 else fase(x,y); M.append([*m[:4],k,AL.get(m,0),fz])
-    R=[[r[0],*r[1:5],r[5],fase((r[1]+r[3])/2,(r[2]+r[4])/2)] for r in B3['rooms'] if r[0]!='Circulação']+[['Circulação',1.65,15.05,6.65,16.15,'c',1],['Circulação',6.65,15.05,11.5,16.15,'c',2]]+[['Depósito',*DEPI,'v',1]]
+        fz=3 if k=='carro' or 7<x<10 and y<14 else (1 if y>10 and x>17.9 and y<15.4 else fase(x,y)); M.append([*m[:4],k,AL.get(m,0),fz])
+    R=[[r[0],*r[1:5],r[5],fase((r[1]+r[3])/2,(r[2]+r[4])/2)] for r in B3['rooms'] if r[0]!='Circulação']+[['Circulação',1.65,15.05,6.65,16.15,'c',1],['Circulação',6.65,15.05,9.85,16.15,'c',2]]+[['Depósito',*DEPI,'v',1],['Serviço',*LAVI,'v',1]]
     return dict(W=W_,O=O,M=M,R=R,poly=B3['poly'],var=B3['var'],car=B3['car'],pool=B3['pool'],pas=PAS,dep=DEP,rumo=RUMO_FRENTE,pd=PD)
 if __name__=='__main__':
     e=confere(B3); [print('  !',x) for x in e]
