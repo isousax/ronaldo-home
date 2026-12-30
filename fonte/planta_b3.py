@@ -23,14 +23,29 @@ B3['rooms']=[(*r[:3],9.85,*r[4:]) if r[0]=='Circulação' else r for r in B3['ro
 SV_=[o for o in B3['ops'] if 13<o[1]<14 and o[0]<3.5]; assert len(SV_)==1,SV_; B3['rooms']=[('Despensa',*r[1:]) if r[0]=='Serviço' else r for r in B3['rooms']]
 B3['ops']=[o for o in B3['ops'] if (o[2]<10 or o[1]<14.8) and o not in SV_]+[(7.5,14.9,9.5,15.05,'j'),(9.85,15.2,10,16,'d'),(13.3,15.3,13.45,16,'d'),(13.3,17.85,13.45,18.55,'d'),(10.6,14.9,12.6,15.05,'j'),(11.4,19.7,13.2,19.85,'j'),(14.2,19.7,15,19.85,'j'),(15.95,19.7,16.65,19.85,'j'),OP_ALTA,(1.5,13.55,1.65,14.35,'j')]
 B3['mov']=[m for m in B3['mov'] if not(m[0]>9.9 and m[1]>14.9 and m[4] in 'abm') and m[:4]!=(1.7,14.1,2.9,14.85)]+[(18.2,12.68,19.45,13.28,'a'),(19.4,13.6,19.83,15.1,'m'),(1.67,14.35,3.73,14.88,'m'),(10.05,16.95,12.05,18.55,'b'),(12.98,16.2,13.28,17.7,'m'),(13.47,17.0,16.78,17.58,'m'),(15.85,17.8,16.75,19.65,'a')]
-AL={(19.4,13.6,19.83,15.1,'m'):.9,(1.67,14.35,3.73,14.88,'m'):2.2,(1.65,8.35,2.25,9.15,'m'):2.4,(1.65,9.15,2.25,9.75,'m'):2.4,(4.3,17.6,4.8,19.6,'m'):2.3,(6.7,17.7,7.2,19.6,'m'):2.3,(13.47,17.0,16.78,17.58,'m'):2.4,(1.65,5.4,2.05,7.4,'m'):.5,(12.98,16.2,13.28,17.7,'m'):.8}
-TIPO={(3.95,5.35,4.85,7.35,'m'):'sofa',(3.2,8.7,4.8,9.55,'m'):'mesa',(8,7.4,8.9,9.2,'m'):'mesa',(5.05,18.8,6.45,19.65,'a'):'box',(15.85,17.8,16.75,19.65,'a'):'box',(5.2,14.05,6.1,14.85,'a'):'box',(18.2,12.68,19.45,13.28,'a'):'tanque'}
+# estudo 08, auditoria: portas de 0,90 m (0,80 livre), cama de casal de 1,38 m nos quartos 1 e 2, janela do banheiro social de 0,90, veneziana no depósito, carro de 1,85 x 4,60
+def muda(k,i,novo):
+    j=[n for n,o in enumerate(B3[k]) if tuple(o[:2])==i]; assert len(j)==1,(k,i,j); B3[k][j[0]]=novo
+muda('ops',(3.9,16.15),(3.9,16.15,4.8,16.3,'d')); muda('ops',(5.3,16.15),(5.3,16.15,6.2,16.3,'d')); muda('ops',(7.0,16.15),(7.0,16.15,7.9,16.3,'d')); muda('ops',(9.85,15.2),(9.85,15.17,10,16.07,'d'))
+muda('ops',(13.3,17.85),(13.3,17.85,13.45,18.65,'d')); muda('ops',(6.85,13.2),(6.85,13.1,7,13.9,'e')); muda('ops',(5.4,19.7),(5.3,19.7,6.2,19.85,'j'))
+muda('mov',(1.7,17.2),(1.72,17.15,3.6,18.53,'b')); muda('mov',(7.9,17.2),(7.9,17.15,9.78,18.53,'b')); muda('mov',(17.2,5.6),(17.11,5.45,18.96,10.05,'carro')); muda('mov',(4.3,17.6),(4.27,17.6,4.84,19.65,'m')); muda('mov',(6.7,17.7),(6.67,17.7,7.24,19.65,'m')); muda('mov',(5.2,14.05),(5.17,14.08,6.83,14.88,'a'))
+VEN=(16.65,12.5,17.45,12.65,'j')          # veneziana do depósito, para o quintal
+GARC=[(16.25,5.05),(16.25,9.55),(19.70,5.05),(19.70,9.55)]; GARL=.12      # colunas da garagem, por dentro da divisa e fora da fundação do depósito
+NOMES={'Circ.':'Passagem','Banho externo':'Banheiro do lazer','Banho social':'Banheiro social','Banho suíte':'Banheiro da suíte'}
+# piso de cada ambiente, uma lista só para o 3D e o caderno: (cor no 3D, nome)
+_p=('porcelanato','60 × 60, PEI 4'); _u=('cinza','antiderrapante'); PISOS={'Sala, jantar e cozinha':_p,'Circ.':_p,'Circulação':_p,'Despensa':_p,'Closet':('madeirapiso','60 × 60 ou cara de madeira'),'Suíte':('madeirapiso','60 × 60 ou cara de madeira'),'Quarto 1':('madeirapiso','60 × 60 ou cara de madeira'),'Quarto 2':('madeirapiso','60 × 60 ou cara de madeira'),'Banho externo':_u,'Banho social':_u,'Banho suíte':_u,'Serviço':_u,'Depósito':('concreto','cimento liso')}
+ABRE={(2.8,12.85):'b+',(3.9,16.15):'b+',(5.3,16.15):'b+',(7.0,16.15):'a+',(9.85,15.17):'a+',(13.3,15.3):'a+',(13.3,17.85):'a+',(17.95,13.65):'b-',(5.4,5):'a+',(6.85,13.1):'a-',(16.35,11.2):'b+'}      # lado da dobradiça e para onde abre
+def pronta(r):
+    """medida livre depois do reboco de 1,5 cm: o bloco de 14 cm fica no meio da parede de 15; na parede da esquerda o bloco entra 3 cm"""
+    return r[3]-r[1]-(.05 if r[1]<1.7 else .03),r[4]-r[2]-.03
+AL={(19.4,13.6,19.83,15.1,'m'):.9,(1.67,14.35,3.73,14.88,'m'):2.2,(1.65,8.35,2.25,9.15,'m'):2.4,(1.65,9.15,2.25,9.75,'m'):2.4,(4.27,17.6,4.84,19.65,'m'):2.3,(6.67,17.7,7.24,19.65,'m'):2.3,(13.47,17.0,16.78,17.58,'m'):2.4,(1.65,5.4,2.05,7.4,'m'):.5,(12.98,16.2,13.28,17.7,'m'):.8}
+TIPO={(3.95,5.35,4.85,7.35,'m'):'sofa',(3.2,8.7,4.8,9.55,'m'):'mesa',(8,7.4,8.9,9.2,'m'):'mesa',(5.05,18.8,6.45,19.65,'a'):'box',(15.85,17.8,16.75,19.65,'a'):'box',(5.17,14.08,6.83,14.88,'a'):'box',(18.2,12.68,19.45,13.28,'a'):'tanque'}
 def altura(o):
     if o==OP_ALTA: return 1.6,2.1
     w=max(o[2]-o[0],o[3]-o[1]); k=o[4]
     if k=='o': return 0,2.5
     if k in'dec': return 0,2.1
-    return (1.5,2.1) if w<=.81 else (.9,2.1)
+    return (1.5,2.1) if w<=.91 else (.9,2.1)
 PD=2.8
 def solidos(poly,rooms,ops):
     """paredes = contorno menos ambientes menos vaos, em blocos (x0,y0,z0,x1,y1,z1)"""
@@ -59,9 +74,9 @@ def fase(x,y): return 1 if any(q[0]-.01<=x<=q[2]+.01 and q[1]-.01<=y<=q[3]+.01 f
 def dados():
     f=lambda b:fase((b[0]+b[3])/2,(b[1]+b[4])/2)
     W_=[b+[f(b)] for b in solidos(B3['poly'],B3['rooms'],B3['ops'])]
-    dop=(16.35,11.2,16.5,12.0,'e'); W_+=[b+[1] for b in solidos([(DEP[0],DEP[1]),(DEP[2],DEP[1]),(DEP[2],DEP[3]),(DEP[0],DEP[3])],[('Depósito',*DEPI,'v')],[dop])]
+    dop=(16.35,11.2,16.5,12.0,'e'); W_+=[b+[1] for b in solidos([(DEP[0],DEP[1]),(DEP[2],DEP[1]),(DEP[2],DEP[3]),(DEP[0],DEP[3])],[('Depósito',*DEPI,'v')],[dop,VEN])]
     W_+=[b+[1] for b in solidos([(LAV[0],LAV[1]),(LAV[2],LAV[1]),(LAV[2],LAV[3]),(LAV[0],LAV[3])],[('Serviço',*LAVI,'v')],LAVO)]
-    O=[[*o[:4],o[4],*altura(o),fase((o[0]+o[2])/2,(o[1]+o[3])/2)] for o in B3['ops']]+[[*dop,0,2.1,1]]+[[*o,*altura(o),1] for o in LAVO]
+    O=[[*o[:4],o[4],*altura(o),fase((o[0]+o[2])/2,(o[1]+o[3])/2)] for o in B3['ops']]+[[*dop,0,2.1,1],[*VEN,*altura(VEN),1]]+[[*o,*altura(o),1] for o in LAVO]
     M=[]
     for m in B3['mov']:
         if m[2]-m[0]<.01 or m[3]-m[1]<.01: continue

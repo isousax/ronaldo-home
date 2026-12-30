@@ -1,0 +1,54 @@
+# Páginas "como parar a obra" e "custo de cada fase". Roda dentro de caderno.py, depois de caderno2.py.
+# ================= COMO PARAR A OBRA
+c=Ct(5.4,2.7,86); c.r(0,0,5.4,1.35,TE,'none').r(.5,.2,1.6,.45,CO).r(.97,.45,1.13,1.0,CO).r(0,.95,1.6,1.25,CO); [c.l([(x,.3),(x,1.75)],w=4) for x in(1.01,1.09)]; c.r(.9,1.2,1.2,1.95,'none','#1f5d8c',3).r(.8,1.95,1.3,2.0,'#777'); c.n(1.2,1.7,1.75,2.2,'cano de 100 com tampa, cheio de').t(1.8,2.03,'concreto magro: tira com a mão',13).t(1.8,1.86,'quando a obra voltar',13).n(1.09,1.45,1.75,1.55,'ferro com nata de cimento').t(.3,1.09,'baldrame',12).t(3.4,.6,'terra compactada por cima',13,'#6b5a40','middle')
+c2=Ct(5.4,2.7,86); c2.r(1.2,0,1.6,1.7,BL).r(1.2,1.7,1.6,1.9,'#e6a06a').p([(1.05,1.9),(1.75,1.9),(1.68,2.0),(1.12,2.02)],'#b8b2a6').l([(.95,2.06),(1.85,2.06),(1.85,1.5)],'#1f5d8c',3,'6 4').l([(.95,2.06),(.95,1.5)],'#1f5d8c',3,'6 4'); c2.n(1.72,1.95,2.2,2.3,'capa de argamassa com queda').n(1.85,1.7,2.2,1.85,'lona por cima, amarrada').t(2.24,1.62,'embaixo, não só pousada',13).t(2.24,1.2,'parede sem telha: no máximo',13,w=700).t(2.24,1.02,'um inverno, e com esta capa',13,w=700)
+pg('<h2>Como parar a obra sem perder o que já fez</h2><p>A obra é por etapas, então parar faz parte do plano. O que estraga é parar no lugar errado: ferro enferruja, parede sem telha bebe água e madeira empena.</p>'+cols('1.15fr 1fr','<h3 style="margin-top:0">Onde dá para parar</h3>'+tab(['Fim da fase','Pode parar?','O que fica pronto','O que fazer antes de sair'],[
+['2. Muros','<b>Sim</b>','Lote fechado','Cinta do muro com pingadeira. Portão provisório.'],
+['3. Fundação','<b>Sim, até 6 meses</b>','Sapatas e baldrames','Proteger as pontas de ferro. Pintar o baldrame. Tampar as cavas.'],
+['4. Canos no chão','<b>Sim, até 6 meses</b>','Esgoto, chuva e contrapiso','Tampar todos os tubos. Varrer e molhar o contrapiso na primeira semana.'],
+['5. Paredes','<b>Não</b>','Paredes soltas em cima','Sem cinta e sem telha, o vento derruba e a chuva entra no bloco. Só parar aqui em emergência.'],
+['6. Cinta e caixa','<b>Não</b>','Paredes amarradas, sem telha','Já não cai, mas molha. Só parar com a capa do desenho.'],
+['7. Telhado','<b>Sim. É a melhor parada</b>','Casa coberta','Fechar vãos com tábua. Calhas e descidas ligadas.'],
+['8. Canos e fios','<b>Sim</b>','Tudo testado, sem reboco','Quadro fechado e desligado. Fotos das paredes.'],
+['9. Acabamento','<b>Sim. Já dá para morar</b>','1ª etapa inteira','Nada fica exposto.'],
+['10. Frente','<b>Sim</b>','Lote fechado de verdade','Nada fica exposto.'],
+['11. Paredes da 2ª etapa','<b>Não</b>','Paredes ao lado da casa habitada','Só começar com o dinheiro do telhado novo na mão.'],
+['12. Telhado da 2ª etapa','<b>Sim</b>','Quartos cobertos','Manter a parede provisória do corredor.'],
+['14 e 15','<b>Sim</b>','Quartos prontos, cobertas de fora','Nada fica exposto.']],'pq')
++at('Da fase 5 até a 7 é um bloco só. Antes de levantar a primeira parede, ter o dinheiro das paredes, da cinta e do telhado. A página @custo diz quanto é.','A regra mais importante'),
+'<h3 style="margin-top:0">Espera de pilar, da 2ª etapa</h3>'+c.svg('max-height:66mm')+'<h3>Topo de parede sem telha</h3>'+c2.svg('max-height:66mm')+tab(['Peça','Como proteger'],[['Ferro de espera nas sapatas S12, S15 e S18','Nata de cimento, cano com tampa e concreto magro. Marcar o lugar no muro com tinta.'],['Ponta de cano','Tampão colado, nunca saco plástico: rato e terra entopem.'],['Tubo vazio e conduíte','Arame dentro e fita na ponta.'],['Madeira','Deitada, coberta, a 20 cm do chão, com tiras entre as peças.'],['Cimento e cal','Não guardar: vence em 3 meses. Comprar por fase.'],['Telha guardada','Em pé ou inclinada, para não juntar água entre as chapas.'],['Janela e porta','Só comprar quando a parede estiver rebocada.']]))
++cols('1fr 1fr',chk('Fotos de tudo antes de sair.','Vala, cava e tanque tampados: criança e bicho caem dentro.','Água e energia da obra desligadas.','Caderno com a data e a última fase pronta.'),fz('Ao voltar: escovar o ferro até brilhar. Se perdeu mais de um décimo da grossura, chamar o responsável.','Bater de leve no bloco do topo e trocar o que soltar.','Encher os canos de água de novo por uma hora.','Conferir o prumo das paredes.')).replace('O que fazer</h3>','Quando a obra voltar</h3>'),'Todas','parar')
+# ================= CUSTO DE CADA FASE (serviço pronto: material e mão de obra)
+PB.update(cbal=799.71,emul=50.78,cpiso=48.12,polim=40.02,manta=142.33,calha=65.24,rufo=48.34,cer=67.68,pvc=68.44,azul=71.62,tinta=14.05+4.87,tintaf=17.15+4.87,porta=1219.59,jan=350.03,vidro=387.74,vaso=537.06,lav=162.69,gran=989.17,tanque=3172.18,torn=195.25)
+AC=PB['aco']; nbs=nbr; nbf=m_.ceil(15.25/2.6)+2
+def muro_(L,n): return dict(bloco=L*2.0*PB['bloco'],conc=(n*(.0589+.066)+L*(.042+.012))*PB['conc'],aco=(n*(4*1.6*.395+4*2.7*.617+2.0)+L*(4*1.1*.395+2*.395+.9))*AC)
+def fund(e):
+    k=e-1; f10=f12=0
+    for q_,v in SP(e): w,h=v['r'][2]-v['r'][0],v['r'][3]-v['r'][1]; f10+=((math.ceil((w-.1)/.2-.02)+1)*(h+.2)+(math.ceil((h-.1)/.2-.02)+1)*(w+.2))*.617
+    for b in Z.BAL:
+        if b[5]==e: nb,bi=Z.VAO[b[0]]['fer'].split(' de '); f10+=2*int(nb)*(b[4]-b[3]+.4)*(.963 if bi=='12,5' else .617)
+    f10+=LB[e]/.15*.84*.154
+    return Q['csap'][k]*PB['conc']+Q['cbal'][k]*PB['cbal']+f10*PB['acof']+2*.3*LB[e]*PB['forma']*.6+Q['impe'][k]*PB['emul']
+def pare(e): k=e-1; return Q['par'][k]*PB['bloco']+(Q['cpil'][k]+Q['cver'][k])*PB['conc']+(Q['cpil'][k]/.042*(4*.617+1/.12*.82*.154)+Q['cver'][k]*70)*AC+Q['cpil'][k]/.042*.6*PB['forma']
+def cint(e): k=e-1; return (Q['ccin'][k]+Q['claj'][k])*PB['conc']+(Q['ccin'][k]*75+Q['claj'][k]*70)*AC+LB[e]*.4*PB['forma']*.6
+JA=lambda e:sum(max(o[2]-o[0],o[3]-o[1])*(o[6]-o[5]) for o in D['O'] if o[7]==e and o[4]=='j'); PO=lambda e:sum(1 for o in D['O'] if o[7]==e and o[4] in'de')
+def acab(e,az_,ba,extra=0): k=e-1; pf=piso[e]-(3.35*1.85+1.75*2.5 if e==1 else 0); return Q['reb'][k]*PB['reb']+piso[e]*PB['cer']+pf*PB['pvc']+Q['reb'][k]/2*(PB['tinta']+PB['tintaf'])+az_*PB['azul']+PO(e)*PB['porta']+JA(e)*PB['jan']+ba*(PB['vaso']+PB['lav']+PB['torn']+PB['polim']*12)+extra
+mu,mf=sum(muro_(Lm,nbs).values()),sum(muro_(15.25,nbf).values())
+CF=[(1,0,'limpeza, gabarito, ligação de água e energia'),(2,mu,'escavar as brocas'),(3,fund(1),'escavar as cavas'),(4,piso[1]*PB['cpiso']+PB['tanque'],'canos, caixas, sumidouro, valeta e escavação'),(5,pare(1),'amarração e massa com aditivo'),(6,cint(1)+7.8*PB['manta'],"caixa-d'água e escoras"),(7,(AT1+AT3)*PB['sanduiche']+16*PB['calha']+3*PB['rufo'],'vigas M, descidas e cobertura leve do vidro'),(8,0,'toda a água, o esgoto, os fios, o quadro e o gás'),(9,acab(1,23,2,3.4*2.1*PB['vidro']+PB['gran']),'box, chuveiro, tanque e móveis'),(10,mf,'portões, motor, calçada e jardim'),(11,fund(2)+pare(2)+cint(2),'escavação e isopor da junta'),(12,AT2*PB['sanduiche']+11*PB['calha']+6*PB['rufo'],'descidas'),(13,0,'canos, fios e segundo sumidouro'),(14,acab(2,10,1),'box, chuveiro e armários'),(15,58.6*PB['sanduiche']+20*PB['calha'],'colunas de aço, cobogó, piso e bancada'),(16,0,'tudo: escolher perto da compra')]
+CFd={a:b for a,b,_ in CF}; sm=lambda a,b:sum(CFd[i] for i in range(a,b+1)); AF1,AF2=q['f1']+ra(DEP)+ra(LAV),q['casa']-q['f1']; CUBB,CUBN=2374.93,2825.72
+RT=lambda v:'R$ '+f'{int(1000*round(v/1000)):,}'.replace(',','.')
+ca_=lambda L,n:V(sum(((n*(.0589+.066)),L*(.042+.012))),1)
+af_=lambda L,n:V(round(n*(4*1.6*.395+4*2.7*.617+2.0)+L*(4*1.1*.395+2*.395+.9),-1),0)
+def mt_(L,n): return f'{m_.ceil(L*2.0*12.5*1.05/10)*10} blocos de 14, {ca_(L,n)} m³ de concreto, {af_(L,n)} kg de ferro, {n} brocas de 25 cm'
+MT=[['Muros dos lados e do fundo',mt_(Lm,nbs)],['Muro da frente',mt_(15.25,nbf)],['Varanda, garagem e passarela','59 m² de telha sanduíche, 20 m de calha, 3 descidas. 4 colunas de 14 × 14 e 6 de 12 × 12 de madeira, 4 de aço de 12 × 12'],['Vidros',f'porta de 3,40 × 2,10 m em temperado de 8 mm. Janelas: {V(JA(1),1)} m² na 1ª etapa e {V(JA(2),1)} m² na 2ª']]
+c=Ct(17.2,5.9,48); mx=max(CFd.values()); COF=['#c9a27c']*2+['#8fb0c6']*2+['#c4271b']*3+['#d99a00']*2+['#8d857a']+['#c4271b']*2+['#d99a00']*2+['#8fb0c6']*2
+for i,(n,v,_) in enumerate(CF):
+    h_=v/mx*4.4; c.r(.5+i*1.04,.6,1.36+i*1.04,.6+max(h_,.03),COF[i] if v else '#ddd','none').t(.93+i*1.04,.3,n,17,a='middle',w=700).t(.93+i*1.04,.6+h_+.2,f'{V(v/1000,0)}' if v else 'cotar',15,a='middle')
+c.t(.5,5.6,'mil reais por fase, só o que tem preço de Pernambuco',15,'#444').r(4.55,.02,7.63,.12,'#c4271b','none')
+pg('<h2>Custo de cada fase</h2>'+cols('1.15fr 1fr','<h3 style="margin-top:0">Material e mão de obra, fase por fase</h3>'+tab(['Fase','O que é','Com preço','Falta cotar'],[[f'{n}',FS[n-1][0],RT(v) if v else '-',t] for n,v,t in CF],'pq')+c.svg('max-height:74mm')+'<p class="s">Barra vermelha embaixo dos números 5, 6 e 7: as três têm de ser feitas juntas.</p><h3>Material que não está na página @quant</h3>'+tab(['Parte','Material'],MT,'pq'),
+'<h3 style="margin-top:0">Até onde o dinheiro precisa chegar</h3>'+tab(['Para parar depois da','Gasta, com preço','Fica com'],[['Fase 3',RT(sm(1,3)),'muros e fundação'],['Fase 4',RT(sm(1,4)),'e os canos do chão'],['<b>Fase 7</b>',f'<b>{RT(sm(1,7))}</b>','<b>casa coberta, a melhor parada</b>'],['Fase 9',RT(sm(1,9))+' e as instalações','casa pronta para morar'],['Fase 10',RT(sm(1,10))+' e os portões','lote fechado'],['Fase 12, a partir da 10',RT(sm(11,12)),'quartos cobertos'],['Fase 14, a partir da 12',RT(sm(13,14))+' e as instalações','quartos prontos']])
++f'<p><b>Das fases 5 a 7, de uma vez: {RT(sm(5,7))}.</b> É o dinheiro que precisa estar guardado antes da primeira parede.</p>'
++'<h3>Conferência por outro caminho</h3>'+f'<p>O CUB de Pernambuco, que é o custo médio por metro quadrado do sindicato da construção, vai de R$ 2.375 no padrão baixo a R$ 2.826 no normal. Para os {V(AF1,0)} m² da 1ª etapa, com depósito e serviço, dá de <b>{RT(AF1*CUBB)}</b> a <b>{RT(AF1*CUBN)}</b>, com instalações e louças, sem fundação e sem muro. Para os {V(AF2,0)} m² da 2ª, de {RT(AF2*CUBB)} a {RT(AF2*CUBN)}.</p>'
++tab(['1ª etapa, até morar','Valor'],[['CUB baixo, mais fundação e muros',RT(AF1*CUBB+sm(2,3))],['CUB normal, mais fundação e muros',RT(AF1*CUBN+sm(2,3))],['Reserva para imprevisto, 10%',RT((AF1*CUBB+sm(2,3))*.1)+' a '+RT((AF1*CUBN+sm(2,3))*.1)]])
++'<h3>O que mais pesa</h3>'+ul(f'<b>Muros:</b> {RT(mu)}. Se já existir muro firme na divisa, a conta cai nessa medida.',f'<b>Telha sanduíche com a madeira:</b> {RT((AT1+AT2+AT3)*PB["sanduiche"])} na casa toda.',f'<b>Porta de vidro da sala:</b> cerca de {RS(3.4*2.1*PB["vidro"])} pelo preço de janela de 4 folhas. Vidro temperado costuma custar mais: cotar.')
++at('Preços do SINAPI de Pernambuco, novembro de 2026, de serviço pronto. Contrapiso com preço de 3 cm, e forma com 5 usos estimados. Não inclui projeto, alvará, frete nem ganho de construtora. É para planejar: a cotação da obra manda.','Como ler')),'Todas','custo')

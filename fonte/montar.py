@@ -1,6 +1,7 @@
 """Monta site/index.html: a página do 3D da V25 (menu, luz, materiais, corte, passeio, medir) com o modelo e os textos da Ronaldo Home."""
 import re,json
-L=open('/home/user/isousax/my-home/index.html').read().split('\n')
+DATA='30 de dezembro de 2026'
+L=open('base/pagina-3d.html').read().split('\n')
 ln=lambda a,b=None:'\n'.join(L[a-1:(b or a)])
 def sub(t,*rs):
     for a,b in rs:
@@ -12,7 +13,7 @@ head=re.sub(r'<meta name="claude:search" content="[^"]*">','<meta name="claude:s
 head=sub(head,('<style>','<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%238a4f27%27 d=%27M2 12L12 4l10 8v8H2z%27/%3E%3C/svg%3E">\n<style>'),('</style></head>','#fdt{font-size:14px!important;margin:-4px 0 10px!important}#rg button:disabled,#rf button:disabled{opacity:.5;cursor:default}#re button,#we button{padding:0 2px;font-size:16px}#re small,#we small{font-size:12px}#wq{width:100%;margin-bottom:6px}\n</style></head>'))
 body=sub(ln(74,85),('>Casa V25</h1>','>Ronaldo Home</h1>'),
  ('A frente da casa é voltada para o Leste.','A frente da casa é voltada para o Norte. O morro fica do lado direito, a oeste, e não entra nesta conta: de tarde, o sol some antes do que aparece aqui.'),('id="fr" value="90"','id="fr" value="13.2"'),
- ('<p id="how"></p>','<h3>Etapa pronta</h3><div class="seg" id="we" role="group" aria-label="Etapa pronta"></div><h3><label for="wq">Ou no meio da obra</label></h3><select id="wq"></select><h3>Começar em</h3><p id="how"></p>'),('<h2>Caderno da obra</h2>','<h2>Caderno do projeto</h2><p>É um estudo preliminar, na ordem da obra.</p>'),
+ ('<p id="how"></p>','<h3>Etapa pronta</h3><div class="seg" id="we" role="group" aria-label="Etapa pronta"></div><h3><label for="wq">Ou no meio da obra</label></h3><select id="wq"></select><h3>Começar em</h3><p id="how"></p>'),('<h2>Caderno da obra</h2>','<h2>Caderno do projeto</h2><p><b>Estudo 08</b>, preliminar, de '+DATA+', na ordem da obra.</p>'),
  ('Toque em uma página para ampliar. Comece pela página 2.','Toque em uma página para ampliar.'))
 body=re.sub(r'<p><a href="https://isousax.github.io/my-home/custos.html".*?</a></p>','',body)
 cad=ln(86,101)
@@ -68,7 +69,7 @@ FX={gab:[0,0],pit1:[1,1],pit3:[3,3],mbr:[1,1],mpil:[1,7],arr1:[2,2],sap1:[2,2],t
 PH_=(g,k,f)=>{const A=so2!=2,L_=so2!=1,s_=comsc(f);if(FX[g])return f>=FX[g][0]&&f<=FX[g][1];
 if(g=='pit2')return f==2||f==10;if(g=='terr'&&/^(terra|grama)$/.test(k))return!(f==1||f==2||f==3||f==10);
 if(g=='morro')return!(f==1||f==2||f==3||f==7||f==10||f==12||s_);
-if(g=='inst1')return f==3?/^(esg|pia)$/.test(k):f==7&&A;if(g=='calh1')return f==7&&A;if(g=='fos')return f==3||f==7&&A||f==15&&s_;if(g=='gast')return f==7&&A;if(g=='ele1')return f==7&&L_;if(g=='inst2'||g=='calh2')return f==12&&A;if(g=='ele2')return f==12&&L_;
+if(g=='inst1')return f==3?/^(esg|pia|chuva)$/.test(k):f==7&&A;if(g=='calh1')return f==7&&A;if(g=='fos')return f==3||f==7&&A||f==15&&s_;if(g=='gast')return f==7&&A;if(g=='ele1')return f==7&&L_;if(g=='inst2'||g=='calh2')return f==12&&A;if(g=='ele2')return f==12&&L_;
 if(g=='elef'||g=='mbrf')return f==9&&s_;if(g=='inst3'||g=='ele3')return f==14&&s_;if(g=='instp')return f==15&&s_;
 if((f==7||f==12)&&/^mob/.test(g))return(f==7?g=='mob1':g!='mobv')&&/louca|inox/.test(k);if(f==12&&/^(deco|tb|tbm|forro)/.test(g))return false;if(f==7&&/^tb/.test(g))return false;if(g=='prov')return f>=4&&f<13;
 return f>=(PF[g]??14)};""")
