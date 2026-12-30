@@ -7,6 +7,10 @@ _p1=[(1.5,5,.14,.3),(4.75,5,.3,.14),(6.86,5,.14,.3),(6.86,6.28,.14,.3),(1.5,8.9,
 _p2=[(7.02,14.9,.3,.14),(11.25,14.9,.3,.14),(13.3,14.9,.3,.14),(16.65,14.9,.3,.14),(6.67,16.15,.3,.14),(9.85,16.15,.14,.3),(11.5,16.15,.14,.3),(13.35,16.15,.14,.3),(6.67,19.71,.3,.14),(9.8,19.71,.3,.14),(11.5,19.55,.14,.3),(13.3,19.71,.3,.14),(16.65,19.71,.3,.14),(16.8,17.52,.14,.3)]
 _pd=[(16.35,10.5,.14,.3),(19.86,10.5,.14,.3),(16.35,12.35,.14,.3),(19.86,12.35,.14,.3)]
 PIL={f'P{i+1}':(*p,1) for i,p in enumerate(_p1)}; PIL.update({f'P{i+19}':(*p,2) for i,p in enumerate(_p2)}); PIL.update({f'D{i+1}':(*p,1) for i,p in enumerate(_pd)})
+# pontos que têm sapata e pé até o baldrame, mas em cima a parede segue inteira: outra parede já trava ali (revisão 06)
+SOBE_NAO={'P8','P11','P14','P17','P21','P24','P26','P28','P30','P32'}
+PILS={k:p for k,p in PIL.items() if k not in SOBE_NAO}
+rot=lambda k:'A'+k[1:] if k in SOBE_NAO else k
 cen=lambda p:(p[0]+p[2]/2,p[1]+p[3]/2)
 # baldrames: (nome, eixo, face de fora ou da esquerda, começo, fim, etapa, carga em cima kN/m)
 W0=7.2+1.1                      # parede de 3,10 m com reboco e o próprio baldrame
@@ -46,7 +50,7 @@ _q=20.6/(math.pi*.785**2)+.12*25+1; ML=1.4*_q*2.0**2/8; ASL=ML/(.9*.09*fyd)*1e4;
 SP_=100.; SP15=150.                                         # tensão do solo adotada: 1,0 kgf/cm2; quadro alternativo com 1,5
 r5=lambda v:math.ceil(round(v*20,4))/20
 def lado(N,q): return max(.6,r5(math.sqrt(1.08*N/q)))
-SAP={}; HS=.30; PF_=.90                                      # altura da sapata e fundo abaixo da calçada
+SAP={}; HS=.25; PF_=.80                                      # altura da sapata e fundo abaixo da calçada
 JUN={'P7':0}
 for k,p in PIL.items():
     if k in('D2','D4'): continue
@@ -65,6 +69,8 @@ while 1:
     if not q: break
     funde(*sorted(q,key=lambda s:int(s.split(' ')[0][1:])))
 ordem=lambda k:(k[0]=='D',int(k.split(' ')[0][1:])); SAP={f'S{i+1}':dict(v,n=k) for i,(k,v) in enumerate(sorted(SAP.items(),key=lambda t:ordem(t[0])))}
+for v in SAP.values():                                      # sapata rígida: o balanço não passa de 1,5 vez a altura
+    v['bal']=max((v['r'][2]-v['r'][0]-(.3 if PIL[v['p'][0]][2]>.2 else .14))/2 if len(v['p'])==1 else 0,(v['r'][3]-v['r'][1]-(.3 if PIL[v['p'][0]][3]>.2 else .14))/2 if len(v['p'])==1 else 0); assert v['bal']<=1.5*HS+.01,v
 CRUZ=[(a,b) for a in SAP for b in SAP if a<b and pega(SAP[a]['r'],SAP[b]['r'],0)]      # 2a etapa encostada na 1a
 # ================= CINTA (15 x 20, topo na altura do forro) em cima de todas as paredes; vigas só na porta de vidro
 CIN=[(b[0].replace('B','C'),*b[1:6]) for b in BAL if int(b[0][1:])<19]
@@ -82,7 +88,7 @@ assert all(v['ok'] for v in CK.values()),CK
 # vento: sucção de 30 m/s com fatores, telha de 0,12 kN/m2
 VK=30*.95; QV=.613*VK**2/1e3; SUC=1.2*QV-.12; AMAR=SUC*1.4*1.95*1.85                                # kN em cada amarração
 # ================= ÁGUA, ESGOTO E CHUVA
-TQ=(2.6,2.5,.80); SU=(9.2,2.5,.75); PO=(18.0,22.3); CX=(18.17,11.57); PES=5; C_=130; VT=1000+PES*(C_*1+217); ESG=PES*C_
+TQ=(2.6,2.5,.80); SU=(11.0,2.5,.75); PO=(18.0,22.3); CX=(18.17,11.57); PES=5; C_=130; VT=1000+PES*(C_*1+217); ESG=PES*C_
 assert math.hypot(SU[0]-PO[0],SU[1]-PO[1])-.75-.1>20 and TQ[1]-TQ[2]>=1.5 and 5-TQ[1]-TQ[2]>=1.5
 fundura=lambda t:(ESG/(490/(t+2.5))-math.pi*.75**2)/(math.pi*1.5)       # t em minutos por cm; altura útil do sumidouro de 1,50 m
 INT_=173/60; CAL1=6.5*15.85*INT_; CAL2=10.43*5.95*INT_
@@ -100,7 +106,8 @@ def liga(k,seq,o,d):
         else: P=list(T)
         s.append(ID[q])
     RUN[ID[k]]['W']=dict(o=o,d=d,P=P,v=v,L=round(sum(math.dist(a,b) for a,b in zip(P,P[1:])),2),s=s)
-PG=dict(agua=22,esg=23,fossa=24,luz=25,quad=26,coz=27,fora=29)
+import paginas as PP
+PG=dict(agua=PP.N['agua'],esg=PP.N['esgoto'],fossa=PP.N['tanque'],luz=PP.N['luz1'],quad=PP.N['quadro'],coz=PP.N['coz'],fora=PP.N['frente'],ar=PP.N['ar'])
 A_='aguaf'
 ZL=3.02                                                     # canos e fios por cima do forro
 Tg=4.22                                                     # saída da caixa
@@ -136,6 +143,8 @@ def agua():
     pt('jd3','Torneira da frente',[K,(1.58,14.6,-.22),(1.46,14.6,-.22),(1.46,4.93,-.22),(1.58,4.93,-.22),(1.58,4.93,.6)],b=O,o='Desce na parede e segue enterrado')
     pt('chu','Pia da churrasqueira',[(7.3,14.6,-.3),(7.3,14.15,-.3),(9.6,14.15,-.3),(9.6,11.05,-.3),(9.6,11.05,.7)],b=B[:2],g='inst3',o='Enterrado a 30 cm')
     run('poco','Poço até a caixa','instp','aguap',32,[(PO[0],PO[1],-.3),(PO[0],13.3,-.3),(17.0,13.3,-.3),(17.0,12.75,-.3),(17.0,12.75,5.02),(17.0,11.57,5.02),(17.4,11.57,5.02)],'Enterrado a 30 cm, deixar pronto',PG['fossa']); liga('poco',['poco'],'Poço, no futuro','Caixa-d’água')
+    run('lad','Ladrão e limpeza da caixa','inst1',A_,40,[(18.75,11.57,4.93),(18.98,11.57,4.93),(18.98,12.74,4.93),(18.98,12.74,.25)],'Por fora do depósito, com a ponta à vista',f); liga('lad',['lad'],'Caixa-d’água','Jardim')
+VENTOSA=(6.93,14.12,ZL+.10)
 CXS={}                                                      # caixas de inspeção: nome -> (x,y,fundo,texto)
 def esgoto():
     f=PG['esg']; XM=.80; Z0=-.36; z_=lambda y,x=XM:Z0-.01*((10.3-x)+(20.5-y))
@@ -149,7 +158,7 @@ def esgoto():
     run('e_lat2','Esgoto pela lateral, serviço até a cozinha','inst1','esg',100,[(XM,14.2,z_(14.2)),(XM,11.2,z_(11.2))],'Enterrado',f)
     run('e_lat3','Esgoto pela lateral, cozinha até o tanque','inst1','esg',100,[(XM,11.2,z_(11.2)),(XM,2.5,z_(2.5)),(TQ[0]-.7,2.5,z_(2.5)-.01)],'Enterrado',f)
     zt=z_(2.5)-.06
-    run('e_sum','Tanque até o sumidouro','inst1','esg',100,[(TQ[0]+.7,2.5,zt),(SU[0]-.7,2.5,zt-.052)],'Enterrado',PG['fossa'])
+    run('e_sum','Tanque até o sumidouro','inst1','esg',100,[(TQ[0]+.7,2.5,zt),(SU[0]-.7,2.5,zt-.07)],'Enterrado',PG['fossa'])
     fim=['e_lat3','e_sum']; b=dict(e_suite=['e_suite','e_fundo','e_lat1','e_lat2'],e_social=['e_social','e_fundo','e_lat1','e_lat2'],e_fundo=['e_fundo','e_lat1','e_lat2'],e_lat1=['e_lat1','e_lat2'],e_lat2=['e_lat2'],e_lat3=[],e_sum=None)
     for k,s in b.items(): liga(k,(s+fim) if s is not None else ['e_sum'],RUN[ID[k]]['n'],'Sumidouro')
     run('e_laz','Esgoto do banheiro do lazer','inst1','esg',100,[(5.45,13.76,-.05),(5.45,13.76,-.40),(1.3,13.76,-.45),(XM,14.2,z_(14.2))],'Embaixo do piso',f); liga('e_laz',['e_laz','e_lat2']+fim,'Vaso do lazer','Sumidouro')
@@ -160,6 +169,10 @@ def esgoto():
     pia('p_soc','Pia, ralo e box do social',[(5.25,17.3,F+.45),(5.25,17.3,-.15),(5.85,17.7,-.17),(5.85,19.2,-.19),(5.3,19.2,-.31)],50,['e_social','e_fundo','e_lat1','e_lat2'])
     pia('p_sui','Pia, ralo e box da suíte',[(10.25,16.75,F+.45),(10.25,16.75,-.15),(10.85,17.7,-.17),(10.85,19.2,-.19),(10.3,19.2,-.31)],50,['e_suite','e_fundo','e_lat1','e_lat2'],'inst2')
     run('vent','Respiro do esgoto','calh1','esg',50,[(5.3,18.6,-.29),(4.92,18.6,-.27),(4.92,18.6,za(4.92)+.35)],'Sobe na parede e sai no telhado',f); liga('vent',['vent'],'Esgoto do banheiro social','Em cima do telhado')
+    run('vent2','Respiro do banheiro do lazer','calh1','esg',50,[(5.3,13.76,-.40),(5.3,14.2,-.38),(5.08,14.2,-.37),(5.08,14.2,za(5.08)+.35)],'Sobe na parede e sai no telhado',f); liga('vent2',['vent2'],'Vaso do lazer','Em cima do telhado')
+    run('vent3','Respiro do banheiro da suíte','calh2','esg',50,[(10.3,18.6,-.29),(9.92,18.6,-.27),(9.92,18.6,zq(18.6)+.35)],'Sobe na parede e sai no telhado',f); liga('vent3',['vent3'],'Vaso da suíte','Em cima do telhado')
+    run('c_pat','Ralo do pátio até a rua','inst3','chuva',100,[(14.9,6.7,.0),(14.9,6.7,-.12),(14.9,-.05,-.155)],'Enterrado, raso',f); liga('c_pat',['c_pat'],'Pátio da piscina','Rua')
+    CXS['CP']=(14.9,6.7,-.15,'Grelha do pátio')
     run('p_chu','Pia da churrasqueira','inst3','pia',50,[(9.6,11.05,.55),(9.6,11.05,-.30),(9.6,13.5,-.32),(7.2,13.5,-.35),(5.45,13.5,-.38),(5.45,13.76,-.42)],'Embaixo do piso',f); liga('p_chu',['p_chu','e_laz','e_lat2']+fim,'Pia da churrasqueira','Sumidouro')
     # chuva: calhas, descidas e cano de 150 até a rua
     XC=.42; YC=21.05; zc=lambda x,y:-.14-.005*((16.7-x)+(21.05-y))
@@ -187,7 +200,7 @@ teto('Lp','Luz da passagem',4.45,14.35,'Q',1); teto('Lz','Luz do serviço',2.7,1
 teto('Lk','Luz da cozinha',3.64,11.15,'Lp',1,so='y'); teto('Lj','Luz do jantar',4.0,9.12,'Lk',1); teto('Ls','Luz da sala',3.3,6.35,'Lj',1); teto('Lc','Luz do corredor',4.45,15.6,'Lp',1); teto('L1','Luz do quarto 1',3.25,18.0,'Lc',1); teto('Lb','Luz do banheiro social',5.75,17.6,'Lc',1)
 S=lambda *a,**k:ponto(*a,t='int',**k)
 S('i1','Interruptor da sala, na entrada',6.8,5.24,1.1,'Ls',1); S('i2','Interruptor do jantar e da cozinha',5.12,12.8,1.1,'Lk',1); S('i3','Interruptor do serviço',2.7,12.8,1.1,'Lz',1); S('i4','Interruptor da passagem e do corredor',4.95,13.2,1.1,'Lp',1) if 0 else S('i4','Interruptor da passagem e do corredor',4.95,14.75,1.1,'Lp',1); S('i5','Interruptor do quarto 1',4.8,16.4,1.1,'L1',1); S('i6','Interruptor do banheiro social',5.1,16.36,1.1,'Lb',1); S('i7','Interruptor do banheiro do lazer',6.8,14.0,1.1,'Ll',1)
-ponto('a1','Luz de fora, na entrada',5.15,4.97,2.2,'Ls',1,t='are'); ponto('a2','Luz de fora, na lateral',1.47,9.3,2.2,'Lj',1,t='are'); ponto('a3','Luz de fora, nos fundos',4.95,19.88,2.2,'Lb',1,t='are',so='y')
+ponto('a1','Luz de fora, na entrada',5.15,4.97,2.2,'Ls',1,t='are'); ponto('a2','Luz de fora, na lateral',1.47,12.25,2.2,'Lk',1,t='are'); ponto('a3','Luz de fora, nos fundos',4.95,19.88,2.2,'Lb',1,t='are',so='y')
 T=ponto
 T('t1','Tomadas da TV',1.7,6.4,.45,'Ls',2); T('t2','Tomada do sofá',4.4,5.2,.3,'Ls',2); T('t3','Tomada da sala, perto da porta de vidro',6.8,6.1,.3,'Ls',2); T('t4','Tomada do jantar',6.8,10.45,.3,'Lj',2)
 T('t5','Tomada do corredor',3.0,16.1,.3,'Lc',2); T('t6','Cabeceira do quarto 1, lado da janela',1.7,18.95,.65,'L1',2); T('t7','Cabeceira do quarto 1, lado da porta',1.7,16.8,.65,'L1',2); T('t8','Tomada do quarto 1, na parede do armário',4.8,17.3,1.1,'L1',2); T('t9','Tomada do banheiro social',5.05,16.75,1.1,'Lb',2); T('t10','Tomada do banheiro do lazer',5.2,13.12,1.1,'Ll',2)
@@ -200,7 +213,7 @@ teto('M1','Luz do corredor dos quartos',9.0,15.6,'Lc',10,2); teto('M2','Luz do q
 for a in(('j1','Interruptor do quarto 2',7.92,16.36,1.1,'M2'),('j2','Interruptor do banheiro da suíte',11.45,16.6,1.1,'M3'),('j3','Interruptor do closet e da entrada',11.7,16.1,1.1,'M4'),('j4','Interruptor da suíte',13.55,16.3,1.1,'M6'),('j5','Interruptor do corredor dos quartos',7.4,15.1,1.1,'M1')): S(*a,10,et=2)
 ponto('a4','Luz de fora, nos fundos, na suíte',14.0,19.88,2.2,'M6',10,2,t='are')
 for a in(('u1','Cabeceira do quarto 2, lado da janela',9.8,19.05,.65,'M2'),('u2','Cabeceira do quarto 2, lado da porta',9.8,16.95,.65,'M2'),('u3','Tomada do quarto 2, na parede do armário',6.7,17.45,1.1,'M2'),('u4','Tomada do banheiro da suíte',10.05,16.36,1.1,'M3'),('u5','Tomada do closet',11.7,17.8,.3,'M5'),('u6','TV da suíte',15.65,15.1,1.1,'M6'),('u7','Cabeceira da suíte, lado da porta',16.75,16.85,.65,'M6'),('u8','Cabeceira da suíte, lado da janela',16.75,19.05,.65,'M6'),('u9','Tomada do corredor dos quartos',8.0,15.1,.3,'M1')): T(*a,11,et=2)
-T('ac2','Ar do quarto 2',8.9,16.35,2.3,'Q',12,2,t='ar',so='y'); T('ac3','Ar da suíte',15.2,15.1,2.3,'Q',13,2,t='ar',so='y')
+T('ac2','Ar do quarto 2',9.35,19.66,2.3,'Q',12,2,t='ar',so='y'); T('ac3','Ar da suíte',15.2,15.1,2.3,'Q',13,2,t='ar',so='y')
 # varanda
 teto('V1','Luz da varanda, na mesa',8.45,8.3,'Lj',14,3); teto('V2','Luz da varanda, na churrasqueira',8.6,11.9,'V1',14,3); teto('V3','Luz da passarela',13.2,5.65,'V1',14,3,'y')
 S('v1','Interruptor da varanda',7.05,6.15,1.1,'V1',14,et=3); T('v2','Tomada da varanda, na parede',7.05,12.5,.45,'V2',14,3); T('v3','Tomada da churrasqueira',9.82,11.6,1.1,'V2',14,3)
@@ -214,12 +227,12 @@ fio=lambda c:f'{c}. {CR[c][0]}, fio de {CR[c][2]}'
 def dnc(cs): return 32 if 6 in cs or len(cs)>3 else 25
 def energia():
     f=PG['luz']; seq={}
-    run('q0','Do forro até o quadro','ele1','eali',40,[(QD[0],QD[1],QD[2]+.2),QT],'Dentro da parede',PG['quad'],mid=1)
+    run('q0','Tubos do forro até o quadro','ele1','eali',40,[(QD[0],QD[1],QD[2]+.2),QT],'Um tubo para cada linha, lado a lado na parede',PG['quad'],mid=1)
     for k,v in NO.items():
         if k=='Q': continue
         a=NO[v['pai']]['p']; P=cam((a[0],a[1],ZL),v['p'],v['so']); cs=sorted(v['c']); proprio=[c for c in cs]; m=CR[proprio[0] if v['t']!='luz' else proprio[0]][1]
         if v.get('z'): P=[(q[0],q[1],ZL) for q in P]
-        g={1:'ele1',2:'ele2',3:'ele3'}[v['et']]; seq[k]=(seq.get(v['pai'],['q0']))+['e_'+k if 'e_'+k not in ID else 'z_'+k]; kk=seq[k][-1]
+        g={1:'ele1',2:'ele2',3:'ele3'}[v['et']]; f=PG['luz'] if v['et']==1 else PP.N['luz2']; seq[k]=(seq.get(v['pai'],['q0']))+['e_'+k if 'e_'+k not in ID else 'z_'+k]; kk=seq[k][-1]
         run(kk,v['n'],g,m,dnc(cs),P,'Por cima do forro',f,'; '.join(fio(c) for c in cs)); liga(kk,seq[k],'Quadro de luz',v['n'])
     # entrada, da rua até o quadro
     run('med','Do medidor até o quadro','ele1','eali',50,[(8.3,.1,1.4),(8.3,.1,-.5),(8.3,.35,-.5),(7.05,.35,-.5),(7.05,4.85,-.5),(6.75,4.85,-.5),(6.75,5.07,-.5),(6.75,5.07,ZL),(6.75,14.0,ZL),(QD[0]+.08,14.0,ZL),(QD[0]+.08,14.35,ZL),(QD[0]+.08,14.35,QD[2]+.2)],'Enterrado a 50 cm e depois por cima do forro',PG['quad'],'Entrada, três fios de 16'); liga('med',['med'],'Medidor','Quadro de luz')
@@ -238,8 +251,28 @@ energia()
 for r in RUN:
     if 'W' not in r: r['mid']=1; r['W']=dict(o=r['n'],d=r['n'],P=list(r['P'][0]),v={},L=r['L'],s=[ID[r['k_']]])
 # cargas: (aparelho, W na 1a etapa, W na casa completa)
-CARGA=[('Lâmpadas de LED',300,600),('TV, computador e carregadores',600,1000),('Geladeira e filtro',300,300),('Micro-ondas',1400,1400),('Panela elétrica ou liquidificador',1200,1200),('Coifa e fogão',250,250),('Máquina de lavar',500,500),('Ferro de passar',1200,1200),('Chuveiro elétrico',4600,4600),('Ar-condicionado de 9.000 BTU',820,2460),('Motor do portão',350,350),('Bomba do poço',0,750),('Varanda e churrasqueira',0,400)]
+CARGA=[('Lâmpadas de LED',200,350),('TV, computador e carregadores',600,1000),('Geladeira e filtro',300,300),('Micro-ondas',1400,1400),('Panela elétrica ou liquidificador',1200,1200),('Coifa e fogão',250,250),('Máquina de lavar',500,500),('Ferro de passar',1200,1200),('Chuveiro elétrico',4600,4600),('Ar-condicionado de 9.000 BTU',820,2460),('Motor do portão',350,350),('Bomba do poço',0,750),('Varanda e churrasqueira',0,400)]
 KW=[sum(c[i] for c in CARGA)/1000 for i in(1,2)]
+# ================= AR-CONDICIONADO: máquina de dentro (x0,x1,y0,y1), máquina de fora (caixa), cobre e dreno
+ARS={'q1':dict(n='quarto 1',et=1,d=(2.1,2.9,16.31,16.51),f=(1.12,16.55,1.85,1.48,17.35,2.40),c=[(2.1,16.42,F+2.30),(1.44,16.42,F+2.30),(1.44,16.62,F+2.30),(1.44,16.62,2.40)],r=[(2.1,16.48,F+2.27),(1.42,16.48,F+2.22),(1.42,16.48,.12)]),
+'q2':dict(n='quarto 2',et=2,d=(8.95,9.75,19.49,19.69),f=(9.3,19.88,1.70,10.1,20.24,2.25),c=[(9.68,19.6,F+2.30),(9.68,19.93,F+2.30),(9.68,19.93,2.25)],r=[(9.60,19.6,F+2.27),(9.60,19.87,F+2.25),(9.22,19.87,F+2.24),(9.22,19.87,.12)]),
+'q3':dict(n='suíte',et=2,d=(14.8,15.6,15.06,15.26),f=(14.8,14.5,.10,15.6,14.86,.66),c=[(15.5,15.12,F+2.30),(15.5,14.85,F+2.30),(15.5,14.85,.66)],r=[(15.42,15.12,F+2.27),(15.42,14.87,F+2.25),(15.68,14.87,F+2.24),(15.68,14.87,.12)])}
+for k,a in ARS.items():
+    g=f"inst{a['et']}"; run('cu_'+k,f"Cobre do ar, {a['n']}",g,'arcu',25,a['c'],'Atravessa a parede, com isolamento',PG['ar']); run('dr_'+k,f"Dreno do ar, {a['n']}",g,'ardr',25,a['r'],'Desce por fora até o jardim',PG['ar'])
+    RUN[-2]['W']=dict(o='Máquina de dentro',d='Máquina de fora',P=RUN[-2]['P'][0],v={},L=RUN[-2]['L'],s=[len(RUN)-2]); RUN[-1]['W']=dict(o='Máquina de dentro',d='Jardim',P=RUN[-1]['P'][0],v={},L=RUN[-1]['L'],s=[len(RUN)-1])
+# sala: só o caminho pronto
+SALA=dict(d=(1.67,1.87,7.52,8.32),f=(1.12,9.25,1.85,1.48,10.05,2.40))
+run('ar4','Ar da sala, no futuro: fio','ele1','evaz',25,[(QT[0],QT[1],ZL),(3.83,8.2,ZL),(1.58,8.2,ZL),(1.58,8.2,F+2.30),(1.68,8.2,F+2.30)],'Por cima do forro, tubo vazio',PG['ar'],'Vazio: ar da sala'); liga('ar4',['ar4'],'Quadro de luz','Ar da sala, no futuro')
+run('ar5','Ar da sala, no futuro: furo e dreno','inst1','ardr',25,[(1.70,8.25,F+2.27),(1.33,8.25,F+2.21),(1.33,8.25,.12)],'Deixar pronto e tampado',PG['ar']); liga('ar5',['ar5'],'Ar da sala, no futuro','Jardim')
+# ================= PRESSÃO: do fundo da caixa até cada chuveiro. Perda por Fair-Whipple-Hsiao (tubo liso), com 50% a mais pelas curvas
+DI={50:44.0,40:35.2,32:27.8,25:21.6}
+def perda(k,Q=.30):
+    h=0
+    for i in RUN[ID[k]]['W']['s']: r=RUN[i]; h+=8.69e6*(Q if i!=ID[k] else .20)**1.75*DI[r['dn']]**-4.75*r['L']*1.5/9.81
+    return h
+PRES={k:(round(Tg-(F+2.1),2),round(perda(k),2)) for k in('lz1','bs3','bb3')}; assert all(a-b>1.0 for a,b in PRES.values()),PRES
+# queda de tensão no fim de cada circuito (cobre, 220 V, ida e volta)
+def queda(P,L,s): return 2*.0193*L*(P/220)/s/220*100
 # gás
 GAS=dict(casa=(1.06,7.0,1.48,7.62),tubo=[(1.40,7.55,.75),(1.40,7.7,.75),(1.44,10.2,.75),(1.60,10.2,.75),(1.72,10.2,.75)])
 def conflitos():
@@ -250,7 +283,7 @@ def conflitos():
                 n=max(2,int(math.dist(a,b)/.04))
                 for i in range(n+1):
                     x,y,z=[a[j]+(b[j]-a[j])*i/n for j in range(3)]
-                    for k,p in PIL.items():
+                    for k,p in PILS.items():
                         if p[0]-.005<x<p[0]+p[2]+.005 and p[1]-.005<y<p[1]+p[3]+.005 and -.6<z<C: o.append((r['k_'],k))
                     for q in OP:
                         if q[0]+.01<x<q[2]-.01 and q[1]+.01<y<q[3]-.01 and q[5]+F<z<q[6]+F: o.append((r['k_'],'vao',str(q[:4])))
@@ -268,6 +301,6 @@ for r in RUN:
                     if c-.01<v<c+.16 and u<w<e: FUROS.append((n,r['n'],a[0],a[1],r['dn']))
 if __name__=='__main__':
     print('conflitos',conflitos()); print('furos',FUROS)
-    print('pilares',len(PIL),'sapatas',len(SAP),'soma kN',round(sum(R.values())))
+    print('pressao',PRES); print('pilares',len(PILS),'pontos',len(PIL),'sapatas',len(SAP),'soma kN',round(sum(R.values())))
     for k,v in SAP.items(): print(k,v['n'],[round(x,2) for x in v['r']],round(v['r'][2]-v['r'][0],2),round(v['r'][3]-v['r'][1],2),'N',round(v['N']),'s15',v['s15'],'e',v['e'])
     print('cruzam',CRUZ); print({k:(round(v['L'],2),v['fer']) for k,v in VAO.items()}); print({k:(round(v['s'],1),round(v['f'],1)) for k,v in CK.items()},'fmd',round(fmd,1)); print('laje',round(ASL,2),'V1',round(VID['As'],2),'amarracao kN',round(AMAR,2),'tanque',VT,'chuva',round(CAL1),round(CAL2),'fossa',[round(fundura(t),2) for t in(2,4,6,8)],'kW',KW,len(RUN))

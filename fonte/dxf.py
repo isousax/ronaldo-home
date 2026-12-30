@@ -52,16 +52,18 @@ for r in D['R']:
     if r[0].startswith('Sala'): x,y=3.3,8.2
     txt(NM.get(r[0],sa(r[0])),x,y+h*.8,h); txt(f'{r[3]-r[1]:.2f} x {r[4]-r[2]:.2f}',x,y-h*.9,h*.85)
 for a in((0,20,25.0,'x'),(0,24,-.9,'y'),(1.5,7,4.45,'x'),(0,1.5,8.0,'x'),(1.5,16.95,20.4,'x'),(16.95,20,17.4,'x'),(5,14.9,11.0,'y'),(14.9,19.85,17.5,'y'),(19.85,24,18.2,'y'),(0,5,4.2,'y'),(10,16.35,14.3,'x'),(12.65,14.9,18.2,'y'),(0,5.25,-.45,'x'),(5.25,6.45,-.45,'x'),(6.45,16.45,-.45,'x'),(16.45,19.7,-.45,'x')): cota(*a)
-txt('RUA',10,-1.2,.35); txt('RONALDO HOME',10,26.3,.45); txt('ESTUDO PRELIMINAR 05. DESENHO EM MILIMETROS, COTAS EM METROS.',10,25.7,.18)
+txt('RUA',10,-1.2,.35); txt('RONALDO HOME',10,26.3,.45); txt('ESTUDO PRELIMINAR 06. DESENHO EM MILIMETROS, COTAS EM METROS.',10,25.7,.18)
 # estrutura, canos e energia: camadas proprias, para ligar e desligar
 import projeto as Z
-for n,c in(('SAPATAS',9),('BALDRAMES',140),('PILARES',1),('AGUA',5),('ESGOTO',34),('CHUVA',134),('ELETRICA',40),('TUBO_VAZIO',6),('GAS',2),('EQUIPAMENTOS',4)): d.layers.add(n,color=c)
+for n,c in(('SAPATAS',9),('BALDRAMES',140),('PILARES',1),('APOIOS',8),('AR_CONDICIONADO',94),('AGUA',5),('ESGOTO',34),('CHUVA',134),('ELETRICA',40),('TUBO_VAZIO',6),('GAS',2),('EQUIPAMENTOS',4)): d.layers.add(n,color=c)
 circ_=lambda x,y,r,l:m.add_circle(((x+OX)*K,(y+OY)*K),r*K,dxfattribs={'layer':l})
 for k,v in Z.SAP.items(): r=v['r']; rect(*r,'SAPATAS'); txt(k,(r[0]+r[2])/2,r[1]-.12,.13,'SAPATAS')
 for b in Z.BAL: rect(*((b[3],b[2],b[4],b[2]+.15) if b[1]=='x' else (b[2],b[3],b[2]+.15,b[4])),'BALDRAMES')
-for k,q in Z.PIL.items(): rect(q[0],q[1],q[0]+q[2],q[1]+q[3],'PILARES'); ln(q[0],q[1],q[0]+q[2],q[1]+q[3],'PILARES'); txt(k,q[0]+q[2]+.16,q[1]+q[3]+.1,.11,'PILARES')
+for k,q in Z.PIL.items():
+    l='PILARES' if k in Z.PILS else 'APOIOS'; rect(q[0],q[1],q[0]+q[2],q[1]+q[3],l); txt(Z.rot(k),q[0]+q[2]+.16,q[1]+q[3]+.1,.11,l)
+    if l=='PILARES': ln(q[0],q[1],q[0]+q[2],q[1]+q[3],l)
 for r in Z.RUN:
-    l={'aguaf':'AGUA','aguar':'AGUA','aguap':'AGUA','esg':'ESGOTO','pia':'ESGOTO','chuva':'CHUVA','evaz':'TUBO_VAZIO'}.get(r['m'],'ELETRICA')
+    l={'aguaf':'AGUA','aguar':'AGUA','aguap':'AGUA','esg':'ESGOTO','pia':'ESGOTO','chuva':'CHUVA','evaz':'TUBO_VAZIO','arcu':'AR_CONDICIONADO','ardr':'AR_CONDICIONADO'}.get(r['m'],'ELETRICA')
     for P in r['P']:
         for a,b in zip(P,P[1:]):
             if math.dist(a[:2],b[:2])>.02: ln(*a[:2],*b[:2],l)
