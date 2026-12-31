@@ -1,0 +1,73 @@
+/* ---------- passeio guiado: um caminho so, da rua ate a noite. p = por onde anda (x, y da rua, altura do olho); l = para onde olha ao chegar; c = comeca em outro lugar; f = lente de fora */
+let tour=null;
+__CAM__
+/* narracao: tempo total e o comeco de cada frase. feita por voz/grava.py */
+const NA=__NARR__;
+PS.forEach(q=>{q.na=NA[q.k];q.t=q.na[1].map(x=>x[1]).join(' ')});
+__OBRA__
+const V_=p=>new T.Vector3(p[0],p[2],-p[1]),dirA=d=>[Math.atan2(-d.x,-d.z),Math.asin(Math.max(-1,Math.min(1,d.y/(d.length()||1))))],mist=(a,b,k)=>[a[0]+(((b[0]-a[0]+Math.PI)%6.28318530718+6.28318530718)%6.28318530718-Math.PI)*k,a[1]+(b[1]-a[1])*k],liso=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q)};
+/* frases -> segundos: u = numero da frase + quanto dela ja passou; depois da ultima, cada 1 vale 1 segundo */
+const SEG=(q,u)=>{const F=q.na[1],S=[0,...F.slice(1).map(x=>x[0]),q.na[0]],i=Math.min(Math.floor(u),S.length-1);return i<S.length-1?S[i]+(S[i+1]-S[i])*(u-i):q.na[0]+(u-S.length+1)};
+PS.forEach(q=>{const C=OBR[q.k],w=u=>SEG(q,u),p0=a=>a?.forEach(k=>k[0]=w(k[0]));if(C){q.K=C.K;q.R=C.R;for(const n of['st','vol','corte'])p0(C[n]);C.vol?.forEach(v=>v[1]=w(v[1]));C.an.forEach(a=>{a[3]=w(a[3]);a[4]=w(a[4])});for(const n of['cor','cor2'])if(C[n])C[n]=C[n].map(w);p0(C.tampa?.v);C.nome?.forEach(a=>a[2]=w(a[2]));if(C.fimN)C.fimN=w(C.fimN)}p0(q.K);p0(q.R);for(const k in q.ab||{})if(q.ab[k].length)q.ab[k]=q.ab[k].map(w)});
+PS.forEach(q=>{const C=OBR[q.k];q.D=q.na[0]+(q.x??1)+(C?.x||0);q.m=q.D-.3});
+PS.forEach((q,i)=>{const pv=!q.c&&PS[i-1],nx=PS[i+1]&&!PS[i+1].c&&PS[i+1];for(const[a,b]of[['K','SK'],['R','SR']]){const K=q[a];if(!K)continue;const S=[];K.forEach((k,j)=>{if(!j||K[j-1][0]==k[0])S.push([]);S.at(-1).push(k)});q[b]=S.map((A,j)=>{const p=!j&&pv&&(pv[a]||pv.K),n=j==S.length-1&&nx&&(nx[a]||nx.K);return{A,p:p?(k=>[k[0]-pv.D,k[1],k[2]])(p.at(-2)):null,n:n?(k=>[k[0]+q.D,k[1],k[2]])(n[1]):null}})}});
+/* o que abre: o portao pequeno e a porta da frente (dobradica do lado da parede do quarto) */
+const folha=(g,k,f,hx,hy,ang,dx=0)=>{const a=by[g]?.[k]||[],m=G[g]?.children.find(m=>m.isInstancedMesh&&m.userData.k==k),ix=[];a.forEach((p,i)=>{if(f(p))ix.push(i)});let k0=0;return v=>{if(!m||!ix.length||v==k0)return;k0=v;const M4=new T.Matrix4().makeTranslation(hx+v*dx,0,-hy).multiply(new T.Matrix4().makeRotationY(v*ang)).multiply(new T.Matrix4().makeTranslation(-hx,0,hy)),x=new T.Matrix4();for(const i of ix){const p=a[i];o.position.set((p[1]+p[4])/2,(p[3]+p[6])/2,-(p[2]+p[5])/2);o.scale.set(p[4]-p[1],p[6]-p[3],p[5]-p[2]);o.rotation.set(0,0,0);o.updateMatrix();m.setMatrixAt(i,x.multiplyMatrices(M4,o.matrix))}m.instanceMatrix.needsUpdate=true}};
+const P_M=folha('frente','madeira',p=>p[1]>5.2&&p[4]<6.5,5.28,.12,1.5),P_P=folha('frente','preto',p=>p[1]>5.2&&p[4]<6.5&&p[2]>.05,5.28,.12,1.5),PORT=v=>{P_M(v);P_P(v)},PF1=folha('esq1','porta',p=>p[1]>5.35&&p[4]<6.35&&p[2]<5.2,5.42,5.08,1.5),PF2=folha('esq1','inox',p=>p[1]>6.1&&p[4]<6.3&&p[2]<5.2,5.42,5.08,1.5),PF_=v=>{PF1(v);PF2(v)};
+/* o portao do carro corre para a esquerda, no trilho; o carro entra depois */
+const PC1=folha('frente','madeira',p=>p[1]>16.4,0,0,0,-3.2),PC2=folha('frente','preto',p=>p[1]>16.4&&p[2]>.3,0,0,0,-3.2),PCAR=v=>{PC1(v);PC2(v)},ENTRA=v=>{if(G.carro)G.carro.position.z=(1-v)*11};
+const olhar=(q,k)=>0;
+/* onde a camera esta e para onde olha no segundo t da parte i. em pe, R se houver; sem R, a mesma vista de mais longe */
+const onde_=(i,t)=>{const q=PS[i],a=c.aspect<1,S=a&&q.SR||q.SK;let g=0;while(g<S.length-1&&t>=S[g+1].A[0][0])g++;const P=V_(keyK(S[g],t,1)),L=V_(keyK(S[g],t,2));if(a&&!q.R&&q.f)P.sub(L).multiplyScalar(1.3).add(L);return{P,L,g,d:dirA(L.clone().sub(P))}};
+/* lente (altura do campo, em graus) e o quanto a imagem sobe para a legenda nao cobrir o assunto */
+const lente=(q,g=0)=>{const v=x=>x?.length?x[g]:x;return c.aspect<1?v(q.zr)||(q.f?56:76):(v(q.z)||(q.f?42:62))*(c.aspect<1.5?1.12:1)};
+/* tira a parede entre a camera e o comodo: cl = um por plano, [eixo, medida, 1 mostra o que vem depois dela, -1 o que vem antes] */
+const tira=(q,g)=>{const k=q.cl?.[g];if(!k){PC.normal.set(0,-1,0);PC.constant=999}else{k[0]=='x'?PC.normal.set(k[2],0,0):PC.normal.set(0,0,-k[2]);PC.constant=-k[1]*k[2]}};
+const passeio=(i=0)=>{if(measure)bm.click();$('te').hidden=true;$('tk').hidden=$('tg').hidden=false;const n=!tour;if(n){const nt=noite,of_=[...off];off.clear();if(fase>=0||walk||flt!='casa'||et!=4){pane('ver');et=4;flt='casa'}go(0);cancelAnimationFrame(anda);tour={nt,of:of_}}somJa();Object.assign(tour,{i,t:0,p:lisa,fim:false,y:0,h:0,s:null});ctl.enabled=false;$('tb').hidden=false;$('stage').classList.add('tour');hint('');card();dentro();pausa(lisa);cena(i,n);if(n){lt=performance.now();requestAnimationFrame(tick)}};
+const pausa=v=>{tour.p=v;if(v)SOM.a.pause();$('stage').classList.toggle('pausa',v&&!PS[tour.i].f);const b=$('t1');b.setAttribute('aria-label',v?'Continuar':'Pausar');b.title=v?'Continuar':'Pausar';b.firstElementChild.firstElementChild.setAttribute('d',v?'M8 5v14l11-7z':'M8 5v14M16 5v14')};
+/* prepara a casa para a parte i: etapa, noite, portao */
+const CX=new T.Box3();
+/* poe a obra na fase b[1], etapa b[2] */
+const obra=b=>{fase=b[1];et=b[2];vis()};
+const poeCena=q=>{const n=q.noite?true:false;fechaOb();if(!q.ob&&(et!=4||fase>=0)){et=4;fase=-1;vis()}if(noite!=n)setN(n);PC.constant=999;PORT(0);PF_(0);PCAR(0);ENTRA(1);if(q.ob)abreOb(q);brilho(n&&(q.f||q.k=='nvar')?1:0)};
+/* de noite, visto de fora, o vidro mostra a luz de dentro */
+const brilho=v=>{const m=M.vidro;if(!m)return;m.emissive.set('#ffc37a');m.emissiveIntensity=v?.62:0;m.opacity=v?.55:.3};
+const FXc=document.createElement('canvas');FXc.id='fx';FXc.hidden=true;$('fd').before(FXc);
+const fusao=()=>{const a=r.domElement,k=Math.min(1,1280/Math.max(a.width,a.height));FXc.width=a.width*k;FXc.height=a.height*k;r.render(s,c);FXc.getContext('2d').drawImage(a,0,0,FXc.width,FXc.height);FXc.style.transition='none';FXc.style.opacity=1;FXc.hidden=false};
+const desfaz=()=>{fusao();requestAnimationFrame(()=>{FXc.style.transition='opacity .5s';FXc.style.opacity=0;clearTimeout(tour?.tf);if(tour)tour.tf=setTimeout(()=>{FXc.hidden=true},600)})};
+const cena=(i,já)=>{const q=PS[i],f=$('fd'),pula=!já&&!lisa&&(q.c||tour.salto||i&&PS[i-1].cut);tour.i=i;tour.g=null;tour.t=lisa&&!tour.toca?q.D:0;leg_=-1;somCena(i);tour.s=null;tour.y=tour.h=0;$('t0').disabled=!i;$('stage').classList.toggle('pausa',tour.p&&!q.f);
+const pinta=()=>{if(!tour)return;$('th').textContent=q.n;leg_=-1;legenda(tour.t);$('tc').classList.remove('x')};$('tc').classList.add('x');clearTimeout(tour.tt);tour.tt=setTimeout(pinta,já||lisa?0:260);if(já||lisa)pinta();
+[...$('tg').children].forEach((b,j)=>{b.firstElementChild.firstElementChild.style.width=j<i?'100%':'0';b.setAttribute('aria-current',j==i)});
+if(pula){fusao();poeCena(q);pose(tour.t,1);if(noite){luzes();pose(tour.t,1)}tour.esp=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!tour)return;lt=performance.now();tour.esp=0;FXc.style.transition='opacity .65s';FXc.style.opacity=0;clearTimeout(tour.tf);tour.tf=setTimeout(()=>{FXc.hidden=true},750)}))}else{poeCena(q);pose(tour.t,!!já||lisa);if(noite)luzes();f.style.opacity=0;tour.esp=0}tour.salto=0};
+/* legenda: a frase que esta sendo dita; com o movimento desligado, o texto todo */
+let leg_=-1;const legenda=t=>{const q=PS[tour.i],F=q.na[1];let j=0;if(lisa&&tour.p)j=99;else F.forEach((f,i)=>{if(t>=f[0]-.1)j=i});if(j==leg_)return;leg_=j;$('tt').textContent=j==99?q.t:F[j][1]};
+/* ---------- som: um so tocador, para o celular deixar tocar depois do primeiro toque. cada cena baixa so quando chega a vez dela */
+const SOM={a:new Audio(),on:true,i:-1,b:{},ok:false};SOM.a.preload='auto';SOM.a.setAttribute('playsinline','');SOM.v=1;try{SOM.on=localStorage.getItem('som')!='0';const v=parseFloat(localStorage.getItem('vol'));if(v>0&&v<=1)SOM.v=v}catch{}
+const VZ=i=>{const k=PS[i]?.k;if(!k)return;return SOM.b[k]??=(async()=>{for(let n=0;n<2;n++)try{const x=await fetch(window.__VOZ?.[k]||`voz/${k}.mp3`);if(!x.ok)throw 0;return URL.createObjectURL(new Blob([await x.arrayBuffer()],{type:'audio/mpeg'}))}catch{}delete SOM.b[k];return null})()};
+/* chamado no toque: libera o som no celular */
+const somJa=()=>{if(SOM.ok||!SOM.on||SOM.i>=0)return;SOM.a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';SOM.a.play().then(()=>SOM.ok=true,()=>{})};
+/* troca o arquivo quando a cena muda. a cena espera o som ate 3 segundos */
+const somCena=i=>{SOM.a.pause();SOM.i=-1;SOM.esp=0;if(!SOM.on||!tour)return;SOM.esp=performance.now()+3000;const u=VZ(i);VZ(i+1);u.then(u=>{if(!tour||tour.i!=i||!SOM.on)return;SOM.esp=0;if(u){SOM.a.src=u;SOM.i=i}})};
+const somAnda=()=>{const a=SOM.a,q=PS[tour.i];if(SOM.i!=tour.i||!SOM.on)return;const deve=!tour.p&&!tour.esp&&!tour.fim&&tour.t<q.na[0]-.15;if(!deve){if(!a.paused&&(tour.p||tour.esp||tour.fim))a.pause();return}if(a.ended){if(tour.t<a.duration-.4)tour.t=a.duration-.4;return}if(a.paused&&!SOM.pl){if(Math.abs(a.currentTime-tour.t)>.12)a.currentTime=tour.t;SOM.pl=1;a.play().then(()=>{SOM.pl=0;SOM.ok=true},()=>{SOM.pl=0;SOM.i=-1;$('t5').classList.add('sem')})}else if(!a.paused){const e=a.currentTime-tour.t;if(e>.12)tour.t+=e>.25?e:e*.35;else if(e<-.6)a.currentTime=tour.t}};
+const somBot=()=>{const b=$('t5');b.setAttribute('aria-pressed',SOM.on);const t=SOM.on?'Desligar a narração':'Ligar a narração';b.setAttribute('aria-label',t);b.title=t;b.querySelector('path+path').setAttribute('d',SOM.on?'M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11':'M16.5 9.5l5 5M21.5 9.5l-5 5');b.classList.remove('sem');SOM.a.volume=SOM.v;const r=$('t6'),v=SOM.on?Math.round(SOM.v*100):0;if(+r.value!=v)r.value=v;r.style.setProperty('--v',v+'%');r.setAttribute('aria-valuetext',v+'%')};
+/* no iPhone a pagina nao pode mexer no volume, so os botoes do aparelho: ali a barra nao aparece */
+SOM.a.volume=.5;$('t6').hidden=SOM.a.volume!=.5;
+const somLiga=v=>{SOM.on=v;try{localStorage.setItem('som',v?1:0)}catch{}somBot();if(v){somJa();somCena(tour.i)}else SOM.a.pause()};
+const pose=(t,seco,dt)=>{const q=PS[tour.i],w=onde_(tour.i,t),u=t/q.m;if(!seco&&tour.g!=null&&w.g!=tour.g&&!lisa&&dt)desfaz();tour.g=w.g;tour.s=w.d;c.fov=lente(q,w.g);if(!q.ob)tira(q,w.g);{const w=box.clientWidth,h=box.clientHeight;c.setViewOffset(w,h,0,(c.aspect<1?q.sr??.1:q.sv??.11)*h,w,h)}
+c.position.copy(w.P);tour.lp=w.P.clone().lerp(w.L,.75);
+c.rotation.set(Math.max(-1.3,Math.min(1.3,tour.s[1]+tour.h)),tour.s[0]+tour.y,0,'YXZ');
+{const A=q.ab||{},v=k=>{const x=A[k];return!x?0:x.length?x[2]?1-liso(x[0],x[1],t):liso(x[0],x[1],t):x};PORT(v('port'));PCAR(v('car'));ENTRA(A.ent?v('ent'):1);PF_(v('pf'))}
+if(q.ob){if(!OB_)abreOb(q);animaOb(t)}
+legenda(t);
+render()};
+let mexe_=0;const mexe=()=>{mexe_=performance.now();$('tb').classList.remove('q')};for(const n of['pointermove','pointerdown','keydown','focusin'])$('stage').addEventListener(n,mexe,{passive:true});addEventListener('keydown',mexe);
+const tick=t=>{if(!tour)return;if(!lisa)$('tb').classList.toggle('q',!tour.p&&!tour.fim&&!tour.arr&&t-mexe_>3200&&!$('tk').matches(':hover')&&!$('tk').querySelector(':focus-visible'));const dt=Math.max(0,Math.min(.06,(t-lt)/1000||0));lt=t;if(!tour.esp&&!tour.fim){const q=PS[tour.i];if(!tour.p){if(SOM.esp&&performance.now()<SOM.esp){pose(tour.t,0,dt);requestAnimationFrame(tick);return}tour.t+=dt;somAnda();if(!tour.arr){const k=Math.exp(-dt*3.5);tour.y*=k;tour.h*=k}if(tour.t>=q.D){if(tour.i==PS.length-1){acaba()}else{cena(tour.i+1)}}else{pose(tour.t,0,dt);if(noite&&(lz_=(lz_+1)%30)==0)luzes()}const b=$('tg').children[tour?.i];if(b)b.firstElementChild.firstElementChild.style.width=Math.min(1,tour.t/PS[tour.i].D)*100+'%'}}requestAnimationFrame(tick)};
+const acaba=()=>{tour.fim=true;SOM.a.pause();tour.t=PS[tour.i].D;$('tg').lastElementChild.firstElementChild.firstElementChild.style.width='100%';$('th').textContent='Fim do vídeo';leg_=-1;$('tt').textContent='Agora ande pela casa no seu ritmo, ou veja de novo.__CRED__';$('tk').hidden=true;$('te').hidden=false;$('stage').classList.remove('pausa')};
+const fimP=n=>{if(!tour)return;const nt=tour.nt;clearTimeout(tour.tt);clearTimeout(tour.tf);SOM.a.pause();c.clearViewOffset();PC.normal.set(0,-1,0);FXc.hidden=true;$('tb').classList.remove('q');brilho(0);fechaOb();const tour_=tour;tour=null;et=4;fase=-1;PC.constant=999;PORT(0);PF_(0);PCAR(0);ENTRA(1);tour_.of.forEach(g=>off.add(g));if(noite!=nt)setN(nt);c.rotation.order='XYZ';$('fd').style.opacity=0;$('tb').hidden=true;$('stage').classList.remove('tour','pausa');ctl.enabled=true;vis();dentro();if(!n){if(mq.matches)nivel(1);go(0)}};
+const vai=i=>{if(i<0)return;if(i>=PS.length){acaba();return}tour.salto=1;cena(i)};
+PS.forEach((q,i)=>{const b=document.createElement('button');b.innerHTML='<i><b></b></i>';b.title=q.n;b.setAttribute('aria-label',(i+1)+'. '+q.n);b.onclick=()=>vai(i);$('tg').append(b)});
+$('t0').onclick=()=>vai(tour.t>2.5&&!lisa?tour.i:tour.i-1);$('t2').onclick=()=>vai(tour.i+1);$('t1').onclick=()=>{somJa();if(tour.p&&lisa&&tour.t>=PS[tour.i].D){tour.t=0;tour.toca=1;leg_=-1}pausa(!tour.p)};$('t5').onclick=()=>somLiga(!SOM.on);$('t6').oninput=e=>{const v=e.target.value/100;if(v>0){SOM.v=v;try{localStorage.setItem('vol',v)}catch{}}if(v>0!=SOM.on)somLiga(v>0);else somBot()};somBot();document.addEventListener('visibilitychange',()=>{if(document.hidden&&tour&&!tour.p&&!tour.fim)pausa(true)});$('t3').onclick=()=>fimP();
+/* sair do passeio e seguir a pe do mesmo lugar */
+$('t4').onclick=()=>{const w_=onde_(tour.i,tour.t),k_=PS[tour.i].cl?.[w_.g],e_=k_&&(k_[0]=='x'?[w_.P.x,w_.L.x]:[-w_.P.z,-w_.L.z]),p=k_?w_.P.clone().lerp(w_.L,Math.max(0,Math.min(.85,(k_[1]-e_[0])/(e_[1]-e_[0])+.12))):c.position,x=p.x,y=-p.z,z=p.y-1.6,a=tour.s[0]+tour.y,t_=tour.i;fimP(1);wf=-1;et=4;pane('com');walkOn(0);let X=x,Y=y;const ok=(a,b)=>{const g=ground(a,b,.3);return g>-3&&!hit(a,b,Math.max(g,0))};if(!ok(X,Y))for(let R_=.2;R_<4&&X==x&&Y==y;R_+=.2)for(let a=0;a<6.28;a+=.4)if(ok(x+R_*Math.cos(a),y+R_*Math.sin(a))){X=x+R_*Math.cos(a);Y=y+R_*Math.sin(a);break}walk.x=X;walk.y=Y;const g=ground(X,Y,.3);walk.z=g>-3?g:0;yaw=a;press($('wk'),-1)};
+/* arrastar durante o passeio: olha em volta; ao soltar ele continua */
+r.domElement.addEventListener('pointerdown',e=>{if(tour&&!tour.fim){tour.arr=[e.clientX,e.clientY];r.domElement.setPointerCapture(e.pointerId)}});r.domElement.addEventListener('pointermove',e=>{if(!tour?.arr)return;const k=c.fov/66;tour.y+=(e.clientX-tour.arr[0])*.004*k;tour.h=Math.max(-1,Math.min(1,tour.h+(e.clientY-tour.arr[1])*.0035*k));tour.arr=[e.clientX,e.clientY];if(tour.p)pose(tour.t,1)});for(const n of['pointerup','pointercancel'])r.domElement.addEventListener(n,()=>{if(tour)tour.arr=null});
